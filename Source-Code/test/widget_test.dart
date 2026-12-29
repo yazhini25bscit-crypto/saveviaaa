@@ -7,6 +7,7 @@ import 'package:savevia/screens/activity_screen.dart';
 import 'package:savevia/screens/auth_screens.dart';
 import 'package:savevia/screens/bookmarks_screen.dart';
 import 'package:savevia/state/eligibility_engine.dart';
+import 'package:savevia/state/notification_service.dart';
 import 'package:savevia/state/savevia_storage.dart';
 import 'package:savevia/state/savevia_store.dart';
 
@@ -140,12 +141,18 @@ void main() {
     );
     expect(find.textContaining('Saved Schemes (2)'), findsOneWidget);
 
-    // Open notification sheet via AppBar icon
+    // Open Notifications & Reminders screen via AppBar bell icon
     await tester.tap(find.byIcon(Icons.notifications_rounded));
     await tester.pumpAndSettle();
     expect(find.text('Scheme Alerts & Reminders'), findsOneWidget);
-    expect(find.text('Mark all read'), findsOneWidget);
+    expect(find.text('Enable Notifications'), findsOneWidget);
+    expect(find.text('Daily Scheme Reminders'), findsOneWidget);
 
+    await tester.scrollUntilVisible(
+      find.text('Mark all read'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Mark all read'));
     await tester.pumpAndSettle();
     expect(store.unreadNotificationCount, 0);
@@ -468,6 +475,35 @@ void main() {
     final reloaded = SaveviaStore(storage: storage);
     await reloaded.loadFromStorage();
     expect(reloaded.recentlyViewedSchemes.first.id, 'pm-kisan-income-support');
+  });
+
+  test('Automatic Notifications schedule daily, pending docs, deadlines, saved updates, and toggle cleanly', () async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = SharedPreferencesStorage();
+    final backend = InMemoryNotificationBackend(permissionResult: true);
+    final store = SaveviaStore(
+      storage: storage,
+      notificationBackend: backend,
+    );
+    await store.loadFromStorage();
+
+    final granted = await store.requestNotificationPermission();
+    expect(granted, isTrue);
+    expect(store.notificationSettings.permissionGranted, isTrue);
+    expect(backend.dailySchedules.length, 1);
+    expect(backend.oneShotSchedules.length, 2);
+
+    // Bookmarking triggers instant saved scheme update notification & history entry
+    final kisan = store.schemes.firstWhere((s) => s.id == 'pm-kisan-income-support');
+    store.addBookmark(kisan);
+    expect(backend.shown.length, 1);
+    expect(store.notifications.first.title, contains('PM-KISAN'));
+
+    // Disabling notifications cancels all scheduled background notifications
+    await store.setNotificationsEnabled(false);
+    expect(store.notificationSettings.enabled, isFalse);
+    expect(backend.cancelledAll, isTrue);
+    expect(backend.dailySchedules, isEmpty);
   });
 
   testWidgets('Application Guidance shows step-by-step instructions with official government portal links', (

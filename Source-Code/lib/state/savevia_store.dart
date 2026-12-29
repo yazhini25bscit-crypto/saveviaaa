@@ -3,13 +3,19 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import '../data/schemes_seed.dart';
 import '../l10n/app_strings.dart';
+import '../models/notification_models.dart';
 import '../models/scheme.dart';
+import 'notification_service.dart';
 import 'savevia_storage.dart';
 
 class SaveviaStore extends ChangeNotifier {
   final SaveviaStorage? storage;
+  final SaveviaNotificationBackend? notificationBackend;
 
-  SaveviaStore({this.storage});
+  SaveviaStore({
+    this.storage,
+    this.notificationBackend,
+  });
 
   String _languageCode = 'en';
   ThemeMode _themeMode = ThemeMode.system;
@@ -21,6 +27,7 @@ class SaveviaStore extends ChangeNotifier {
   bool _isGuest = false;
   String _userName = 'Citizen';
   String _userEmail = '';
+  NotificationSettings _notificationSettings = const NotificationSettings();
 
   final List<GovernmentScheme> _schemes = List<GovernmentScheme>.from(seedSchemes);
   final Map<String, BookmarkRecord> _bookmarks = {
@@ -62,28 +69,38 @@ class SaveviaStore extends ChangeNotifier {
 
   final List<String> _recentlyViewedIds = ['post-matric-scholarship'];
 
-  final List<({String id, String title, String detail, bool read})> _notifications = [
-    (
+  final List<AppNotificationItem> _notifications = [
+    AppNotificationItem(
       id: 'notif-1',
       title: 'Post-Matric Scholarship Window',
-      detail: 'Verify your NPCI bank seeding and Tehsildar income certificate before submitting.',
+      detail: 'Verified deadline: Annual cycle Aug – Nov (Verified 29 Dec 2026).',
+      category: NotificationCategory.verifiedDeadline,
+      timestamp: DateTime(2026, 12, 29, 9, 0),
       read: false,
+      schemeId: 'post-matric-scholarship',
     ),
-    (
+    AppNotificationItem(
       id: 'notif-2',
-      title: 'PM-JAY 70+ Senior Health Cover',
-      detail: 'Senior citizens aged 70+ can now enroll directly with Aadhaar e-KYC.',
+      title: 'Pending Documents Reminder',
+      detail: '3 documents pending across your bookmarked schemes.',
+      category: NotificationCategory.pendingDocuments,
+      timestamp: DateTime(2026, 12, 29, 9, 15),
       read: false,
+      schemeId: 'post-matric-scholarship',
     ),
-    (
+    AppNotificationItem(
       id: 'notif-3',
-      title: 'PM-KISAN e-KYC Reminder',
-      detail: 'Ensure Land Seeding and e-KYC flags stay green before the next installment.',
+      title: 'PM-JAY 70+ Senior Health Cover',
+      detail: 'Saved scheme update: Senior citizens aged 70+ can enroll via Aadhaar e-KYC.',
+      category: NotificationCategory.savedUpdate,
+      timestamp: DateTime(2026, 12, 28, 18, 0),
       read: true,
+      schemeId: 'ayushman-health-cover',
     ),
   ];
 
   Future<void> loadFromStorage() async {
+    await notificationBackend?.initialize();
     final activeStorage = storage;
     if (activeStorage == null) return;
     final raw = await activeStorage.readState();
@@ -150,6 +167,22 @@ class SaveviaStore extends ChangeNotifier {
           ..addAll(rawRecent.whereType<String>());
       }
 
+      final rawSettings = decoded['notificationSettings'];
+      if (rawSettings is Map<String, dynamic>) {
+        _notificationSettings = NotificationSettings.fromJson(rawSettings);
+      }
+
+      final rawNotifications = decoded['notifications'];
+      if (rawNotifications is List) {
+        _notifications
+          ..clear()
+          ..addAll(
+            rawNotifications
+                .whereType<Map<String, dynamic>>()
+                .map(AppNotificationItem.fromJson),
+          );
+      }
+
       notifyListeners();
     } catch (_) {
       // Preserve defaults if persisted JSON is malformed
@@ -165,6 +198,8 @@ class SaveviaStore extends ChangeNotifier {
       'checklist': _checklist,
       'activity': _activity.map((a) => a.toJson()).toList(),
       'recentlyViewedIds': _recentlyViewedIds,
+      'notificationSettings': _notificationSettings.toJson(),
+      'notifications': _notifications.map((n) => n.toJson()).toList(),
     });
   }
 
@@ -187,6 +222,7 @@ class SaveviaStore extends ChangeNotifier {
   bool get isGuest => _isGuest;
   String get userName => _userName;
   String get userEmail => _userEmail;
+  NotificationSettings get notificationSettings => _notificationSettings;
   List<GovernmentScheme> get schemes => List.unmodifiable(_schemes);
   List<GovernmentScheme> get popularSchemes =>
       _schemes.where((s) => s.isPopular).toList();
@@ -194,8 +230,7 @@ class SaveviaStore extends ChangeNotifier {
       _schemes.where((s) => _bookmarks.containsKey(s.id)).toList();
   List<ActivityLogItem> get activity => List.unmodifiable(_activity);
   int get bookmarkCount => _bookmarks.length;
-  List<({String id, String title, String detail, bool read})> get notifications =>
-      List.unmodifiable(_notifications);
+  List<AppNotificationItem> get notifications => List.unmodifiable(_notifications);
   int get unreadNotificationCount =>
       _notifications.where((n) => !n.read).length;
 
@@ -204,12 +239,179 @@ class SaveviaStore extends ChangeNotifier {
 
   void markAllNotificationsRead() {
     for (var i = 0; i < _notifications.length; i++) {
-      final n = _notifications[i];
-      if (!n.read) {
-        _notifications[i] = (id: n.id, title: n.title, detail: n.detail, read: true);
+      if (!_notifications[i].read) {
+        _notifications[i] = _notifications[i].copyWith(read: true);
       }
     }
+    _persist();
     notifyListeners();
+  }
+
+  void clearNotificationHistory() {
+    _notifications.clear();
+    _persist();
+    notifyListeners();
+  }
+
+  Future<bool> requestNotificationPermission() async {
+    final granted = await (notificationBackend?.requestPermission() ??
+        Future<bool>.value(true));
+    _notificationSettings =
+        _notificationSettings.copyWith(permissionGranted: granted);
+    _persist();
+    notifyListeners();
+    if (granted && _notificationSettings.enabled) {
+      await syncAutomaticReminders();
+    }
+    return granted;
+  }
+
+  Future<void> setNotificationsEnabled(bool enabled) async {
+    _notificationSettings = _notificationSettings.copyWith(enabled: enabled);
+    if (!enabled) {
+      await notificationBackend?.cancelAll();
+    } else {
+      await syncAutomaticReminders();
+    }
+    _persist();
+    notifyListeners();
+  }
+
+  Future<void> updateNotificationSettings({
+    bool? dailyReminders,
+    int? reminderHour,
+    int? reminderMinute,
+    bool? savedSchemeUpdates,
+    bool? pendingDocumentsAlerts,
+    bool? verifiedDeadlinesAlerts,
+  }) async {
+    _notificationSettings = _notificationSettings.copyWith(
+      dailyReminders: dailyReminders,
+      reminderHour: reminderHour,
+      reminderMinute: reminderMinute,
+      savedSchemeUpdates: savedSchemeUpdates,
+      pendingDocumentsAlerts: pendingDocumentsAlerts,
+      verifiedDeadlinesAlerts: verifiedDeadlinesAlerts,
+    );
+    await syncAutomaticReminders();
+    _persist();
+    notifyListeners();
+  }
+
+  Future<void> syncAutomaticReminders() async {
+    final s = _notificationSettings;
+    if (!s.enabled) {
+      await notificationBackend?.cancelAll();
+      return;
+    }
+
+    if (s.dailyReminders) {
+      final pendingCount = overallDocumentProgress.total - overallDocumentProgress.done;
+      final body = savedSchemes.isEmpty
+          ? 'Explore and bookmark government schemes tailored to your profile.'
+          : 'You have ${savedSchemes.length} saved schemes and $pendingCount pending documents.';
+      await notificationBackend?.scheduleDaily(
+        id: 1001,
+        hour: s.reminderHour,
+        minute: s.reminderMinute,
+        title: 'Daily Savevia Scheme Reminder',
+        body: body,
+      );
+      _pushNotification(
+        title: 'Daily Scheme Reminder Scheduled',
+        detail: 'Daily reminder active for ${s.reminderHour.toString().padLeft(2, '0')}:${s.reminderMinute.toString().padLeft(2, '0')}.',
+        category: NotificationCategory.dailyReminder,
+      );
+    } else {
+      await notificationBackend?.cancel(1001);
+    }
+
+    if (s.pendingDocumentsAlerts) {
+      final docProg = overallDocumentProgress;
+      final pendingDocs = docProg.total - docProg.done;
+      if (pendingDocs > 0) {
+        final target = savedSchemes.firstOrNull;
+        await notificationBackend?.scheduleOneShot(
+          id: 1002,
+          scheduledAt: DateTime.now().add(const Duration(hours: 2)),
+          title: 'Pending Documents Alert',
+          body: '$pendingDocs documents still pending across your saved schemes.',
+        );
+        _pushNotification(
+          title: 'Pending Documents Alert',
+          detail: '$pendingDocs documents pending across ${savedSchemes.length} saved schemes.',
+          category: NotificationCategory.pendingDocuments,
+          schemeId: target?.id,
+        );
+      }
+    } else {
+      await notificationBackend?.cancel(1002);
+    }
+
+    if (s.verifiedDeadlinesAlerts && savedSchemes.isNotEmpty) {
+      final firstSaved = savedSchemes.first;
+      await notificationBackend?.scheduleOneShot(
+        id: 1003,
+        scheduledAt: DateTime.now().add(const Duration(hours: 6)),
+        title: 'Verified Deadline: ${firstSaved.shortCode}',
+        body: '${firstSaved.deadlineInfo} (Verified ${firstSaved.verifiedDate}).',
+      );
+      _pushNotification(
+        title: 'Verified Application Deadline',
+        detail: '${firstSaved.title}: ${firstSaved.deadlineInfo} (Verified ${firstSaved.verifiedDate}).',
+        category: NotificationCategory.verifiedDeadline,
+        schemeId: firstSaved.id,
+      );
+    } else {
+      await notificationBackend?.cancel(1003);
+    }
+
+    _persist();
+    notifyListeners();
+  }
+
+  void _pushNotification({
+    required String title,
+    required String detail,
+    required NotificationCategory category,
+    String? schemeId,
+  }) {
+    _notifications.insert(
+      0,
+      AppNotificationItem(
+        id: 'notif-${DateTime.now().microsecondsSinceEpoch}',
+        title: title,
+        detail: detail,
+        category: category,
+        timestamp: DateTime.now(),
+        read: false,
+        schemeId: schemeId,
+      ),
+    );
+    if (_notifications.length > 40) {
+      _notifications.removeRange(40, _notifications.length);
+    }
+  }
+
+  void _notifySavedUpdate(GovernmentScheme scheme, String detail) {
+    if (!_notificationSettings.enabled ||
+        !_notificationSettings.savedSchemeUpdates) {
+      return;
+    }
+    _pushNotification(
+      title: 'Saved Scheme Update: ${scheme.shortCode}',
+      detail: detail,
+      category: NotificationCategory.savedUpdate,
+      schemeId: scheme.id,
+    );
+    unawaited(
+      notificationBackend?.showInstant(
+        id: scheme.id.hashCode & 0x7fffffff,
+        title: 'Saved Scheme Update: ${scheme.shortCode}',
+        body: detail,
+        payload: scheme.id,
+      ),
+    );
   }
 
   void signIn({required String email}) {
@@ -458,6 +660,10 @@ class SaveviaStore extends ChangeNotifier {
       updatedAt: DateTime.now(),
     );
     _log(scheme.id, 'Bookmarked ${scheme.title}.');
+    _notifySavedUpdate(
+      scheme,
+      'Bookmarked ${scheme.title} (${scheme.deadlineInfo}).',
+    );
     _persist();
     notifyListeners();
   }
@@ -502,6 +708,10 @@ class SaveviaStore extends ChangeNotifier {
       );
     }
     _log(scheme.id, 'Updated ${scheme.title} stage to ${stage.name}.');
+    _notifySavedUpdate(
+      scheme,
+      'Stage updated to ${stage.name} for ${scheme.title}.',
+    );
     _persist();
     notifyListeners();
   }
@@ -543,6 +753,14 @@ class SaveviaStore extends ChangeNotifier {
       scheme.id,
       '${nextVal ? 'Completed' : 'Unchecked'} "$label" for ${scheme.title}.',
     );
+    if (_notificationSettings.enabled &&
+        _notificationSettings.pendingDocumentsAlerts &&
+        docProgressFor(scheme).allCompleted) {
+      _notifySavedUpdate(
+        scheme,
+        'All required documents completed for ${scheme.title}!',
+      );
+    }
     _persist();
     notifyListeners();
   }

@@ -7,6 +7,7 @@ import 'screens/bookmarks_screen.dart';
 import 'screens/directory_screen.dart';
 import 'screens/eligibility_checker_screen.dart';
 import 'screens/examples_screen.dart';
+import 'screens/notifications_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/splash_screen.dart';
 import 'state/savevia_store.dart';
@@ -48,63 +49,10 @@ class _SaveviaAppState extends State<SaveviaApp> {
     }
   }
 
-  void _openNotificationsSheet(BuildContext context, AppStrings strings) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => ListenableBuilder(
-        listenable: _store,
-        builder: (_, _) {
-          final items = _store.notifications;
-          return SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          strings.text('notificationsTitle'),
-                          style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
-                        ),
-                      ),
-                      if (_store.unreadNotificationCount > 0)
-                        TextButton(
-                          onPressed: _store.markAllNotificationsRead,
-                          child: Text(strings.text('markAllRead')),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  for (final n in items)
-                    Card(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      child: ListTile(
-                        leading: Icon(
-                          n.read
-                              ? Icons.notifications_none_rounded
-                              : Icons.notifications_active_rounded,
-                          color: n.read
-                              ? Theme.of(ctx).colorScheme.onSurfaceVariant
-                              : AppPalette.civicGreen,
-                        ),
-                        title: Text(
-                          n.title,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                        subtitle: Text(n.detail),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          );
-        },
+  void _openNotificationsScreen(BuildContext context) {
+    Navigator.of(context).push(
+      buildSmoothRoute(
+        NotificationsScreen(store: _store),
       ),
     );
   }
@@ -225,9 +173,8 @@ class _SaveviaAppState extends State<SaveviaApp> {
                                       label: Text('${_store.unreadNotificationCount}'),
                                       child: const Icon(Icons.notifications_rounded),
                                     ),
-                                    onPressed: () => _openNotificationsSheet(
+                                    onPressed: () => _openNotificationsScreen(
                                       sheetContext,
-                                      strings,
                                     ),
                                   ),
                                 ),
