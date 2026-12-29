@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const savedScheme = localStorage.getItem('color-scheme');
+      if (savedScheme === 'light' || savedScheme === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch {
+      // Ignore storage access errors in restricted contexts
+    }
+  </script>
+  <title>Savevia — Government Services Scheme Bookmark &amp; Citizen Guide</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a href="#main-heading" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            <path d="M9 10l2 2 4-4"></path>
+          </svg>
+        </span>
+        <div>
+          <span class="brand-name">Savevia</span>
+          <span class="brand-tag">Citizen Scheme Bookmark &amp; Guide</span>
+        </div>
+      </div>
+
+      <nav class="primary-nav" aria-label="Workspace views">
+        <ul class="nav-list">
+          <li>
+            <button type="button" class="nav-btn" data-view="directory" aria-pressed="true">
+              Scheme Directory
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-btn" data-view="bookmarks" aria-pressed="false">
+              My Bookmarks <span class="count-pill" id="nav-bookmark-count">0</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-btn" data-view="activity" aria-pressed="false">
+              Checklist &amp; Activity
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-btn" data-view="examples" aria-pressed="false">
+              Clear Examples
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-primary" id="open-custom-btn">
+          + Add Bookmark
+        </button>
+        <button type="button" class="btn btn-ghost" popovertarget="workspace-tools" aria-label="Workspace tools and theme settings">
+          Tools
+        </button>
+        <div id="workspace-tools" popover="auto" class="tools-popover">
+          <p class="tools-heading">Workspace &amp; Display</p>
+          <div class="tools-list">
+            <button type="button" class="tool-item" id="theme-toggle-btn">
+              <span class="theme-label-dark">Switch to dark theme</span>
+              <span class="theme-label-light">Switch to light theme</span>
+            </button>
+            <button type="button" class="tool-item" id="export-data-btn">
+              Export Bookmarks (JSON)
+            </button>
+            <button type="button" class="tool-item" id="import-data-btn">
+              Import Backup (JSON)
+            </button>
+            <input type="file" id="import-data-input" accept="application/json" hidden>
+            <button type="button" class="tool-item tool-danger" id="reset-demo-btn">
+              Restore Starter Examples
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-shell">
+    <section class="hero-strip" aria-labelledby="main-heading">
+      <div class="hero-copy">
+        <h1 id="main-heading" tabindex="-1">Organize government scheme bookmarks with clarity</h1>
+        <p class="hero-subtitle">
+          Save schemes you qualify for, verify document requirements with real citizen examples, and follow step-by-step checklists from preparation to submission.
+        </p>
+      </div>
+      <dl class="summary-stats" aria-label="Your bookmark summary">
+        <div class="stat-card">
+          <dt>Bookmarked Schemes</dt>
+          <dd id="stat-bookmarked">0</dd>
+        </div>
+        <div class="stat-card">
+          <dt>Docs &amp; Steps Done</dt>
+          <dd id="stat-checklist">0%</dd>
+        </div>
+        <div class="stat-card">
+          <dt>Ready / Submitted</dt>
+          <dd id="stat-ready">0</dd>
+        </div>
+      </dl>
+    </section>
+
+    <div class="sr-live visually-hidden" aria-live="polite" id="live-announcer"></div>
+
+    <!-- VIEW 1: SCHEME DIRECTORY -->
+    <section id="view-directory" class="workspace-view">
+      <search class="search-panel" aria-label="Search and filter government schemes">
+        <form id="filter-form" class="filter-bar">
+          <div class="search-field-group">
+            <label for="scheme-search" class="field-label">Search schemes, documents, or eligibility</label>
+            <div class="search-input-wrap">
+              <input
+                type="search"
+                id="scheme-search"
+                name="q"
+                placeholder="Try: income certificate, scholarship, health, vendor, 70+..."
+                autocomplete="off"
+              >
+              <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+            </div>
+          </div>
+
+          <div class="filter-field-group">
+            <label for="category-filter" class="field-label">Category</label>
+            <select id="category-filter" name="category"></select>
+          </div>
+
+          <div class="filter-field-group">
+            <label for="collection-filter" class="field-label">Bookmark status</label>
+            <select id="collection-filter" name="collection">
+              <option value="all">All schemes</option>
+              <option value="bookmarked">Bookmarked only</option>
+              <option value="saved">Saved to Review</option>
+              <option value="preparing">Gathering Documents</option>
+              <option value="ready">Ready to Apply</option>
+              <option value="submitted">Submitted</option>
+            </select>
+          </div>
+
+          <div class="filter-actions">
+            <button type="button" class="btn btn-secondary" id="clear-filters-btn">Reset</button>
+          </div>
+        </form>
+
+        <div class="quick-tags" aria-label="Popular search examples">
+          <span class="quick-tags-label">Quick search examples:</span>
+          <button type="button" class="tag-chip" data-quick-query="scholarship">Scholarship</button>
+          <button type="button" class="tag-chip" data-quick-query="Aadhaar">Aadhaar e-KYC</button>
+          <button type="button" class="tag-chip" data-quick-query="senior">Senior 60+/70+</button>
+          <button type="button" class="tag-chip" data-quick-query="loan">Micro-Credit &amp; Loans</button>
+          <button type="button" class="tag-chip" data-quick-query="income certificate">Income Certificate</button>
+        </div>
+      </search>
+
+      <div class="results-header">
+        <h2 id="directory-results-heading">Available Schemes</h2>
+        <p class="results-meta" id="results-count-text">Showing all schemes</p>
+      </div>
+
+      <div id="scheme-grid" class="scheme-grid"></div>
+    </section>
+
+    <!-- VIEW 2: MY BOOKMARKS -->
+    <section id="view-bookmarks" class="workspace-view" hidden>
+      <div class="section-intro">
+        <h2>My Organized Scheme Bookmarks</h2>
+        <p>Track each saved scheme by preparation stage, review your personal notes, and jump straight into its document checklist.</p>
+      </div>
+      <div id="bookmarks-board" class="bookmarks-board"></div>
+    </section>
+
+    <!-- VIEW 3: CHECKLIST & ACTIVITY -->
+    <section id="view-activity" class="workspace-view" hidden>
+      <div class="activity-layout">
+        <div class="panel-card">
+          <h2>Actionable Next Steps</h2>
+          <p class="panel-subtitle">Pending documents and next actions across your bookmarked schemes.</p>
+          <div id="pending-actions-list" class="pending-actions-list"></div>
+        </div>
+
+        <aside class="panel-card" aria-label="Recent bookmark and checklist activity">
+          <h2>Recent Activity</h2>
+          <p class="panel-subtitle">Your latest bookmark changes, checklist completions, and notes.</p>
+          <ol id="activity-feed" class="activity-feed"></ol>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 4: CLEAR EXAMPLES -->
+    <section id="view-examples" class="workspace-view" hidden>
+      <div class="section-intro">
+        <h2>Clear Citizen Examples &amp; How to Use Savevia</h2>
+        <p>See concrete examples of how citizens check eligibility, prepare paperwork, and move a bookmarked scheme to submission.</p>
+      </div>
+      <div id="examples-showcase" class="examples-showcase"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>Savevia</strong> — Digital Scheme Bookmark &amp; Citizen Readiness Guide. Always verify final deadlines and circulars on official portals before submission.</p>
+      <p class="footer-note">All bookmarks, checklists, and notes stay stored locally in your browser.</p>
+    </div>
+  </footer>
+
+  <!-- SCHEME GUIDE & ACTIONABLE CHECKLIST MODAL -->
+  <dialog id="scheme-dialog" class="guide-dialog" closedby="any" aria-labelledby="dialog-scheme-title">
+    <div class="dialog-shell">
+      <header class="dialog-header">
+        <div class="dialog-title-wrap">
+          <span class="badge-row" id="dialog-badges"></span>
+          <h1 id="dialog-scheme-title" class="dialog-title">Scheme Title</h1>
+          <p id="dialog-scheme-ministry" class="dialog-subtitle"></p>
+        </div>
+        <div class="dialog-header-actions">
+          <button type="button" class="btn btn-secondary" id="dialog-print-btn">Print Checklist</button>
+          <button type="button" class="btn btn-ghost dialog-close-btn" id="dialog-close-btn" aria-label="Close scheme guide" autofocus>
+            Close
+          </button>
+        </div>
+      </header>
+
+      <div class="dialog-body" id="dialog-body">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ADD CUSTOM BOOKMARK MODAL -->
+  <dialog id="custom-dialog" class="form-dialog" closedby="any" aria-labelledby="custom-dialog-title">
+    <div class="dialog-shell">
+      <header class="dialog-header">
+        <div>
+          <h1 id="custom-dialog-title" class="dialog-title">Add Custom Scheme Bookmark</h1>
+          <p class="dialog-subtitle">Save a state, municipal, or local government scheme with its requirements and next steps.</p>
+        </div>
+        <button type="button" class="btn btn-ghost dialog-close-btn" id="custom-close-btn" aria-label="Close add bookmark form">
+          Close
+        </button>
+      </header>
+
+      <form id="custom-scheme-form" class="custom-form" novalidate>
+        <div class="form-grid">
+          <div class="form-field form-field-full">
+            <label for="custom-title">Scheme name <span aria-hidden="true">*</span></label>
+            <input type="text" id="custom-title" name="title" required aria-describedby="custom-title-error" placeholder="e.g., State First-Generation Graduate Fee Waiver">
+            <p id="custom-title-error" class="field-error" aria-live="polite"></p>
+          </div>
+
+          <div class="form-field">
+            <label for="custom-category">Category</label>
+            <select id="custom-category" name="category"></select>
+          </div>
+
+          <div class="form-field">
+            <label for="custom-status">Bookmark stage</label>
+            <select id="custom-status" name="status"></select>
+          </div>
+
+          <div class="form-field">
+            <label for="custom-ministry">Issuing department</label>
+            <input type="text" id="custom-ministry" name="ministry" placeholder="e.g., State Higher Education Dept">
+          </div>
+
+          <div class="form-field">
+            <label for="custom-benefit">Key benefit summary</label>
+            <input type="text" id="custom-benefit" name="benefitHighlight" placeholder="e.g., ₹25,000/year tuition waiver">
+          </div>
+
+          <div class="form-field form-field-full">
+            <label for="custom-portal">Official portal URL (optional)</label>
+            <input type="url" id="custom-portal" name="officialPortal" aria-describedby="custom-portal-error" placeholder="https://example.gov.in">
+            <p id="custom-portal-error" class="field-error" aria-live="polite"></p>
+          </div>
+
+          <div class="form-field form-field-full">
+            <label for="custom-overview">Plain-language overview</label>
+            <textarea id="custom-overview" name="overview" rows="2" placeholder="What does this scheme cover and who is it meant for?"></textarea>
+          </div>
+
+          <div class="form-field">
+            <label for="custom-docs">Required documents (one per line)</label>
+            <textarea id="custom-docs" name="documents" rows="4" placeholder="Aadhaar Card&#10;Income Certificate&#10;College Bonafide Letter"></textarea>
+          </div>
+
+          <div class="form-field">
+            <label for="custom-steps">Next-step checklist (one per line)</label>
+            <textarea id="custom-steps" name="nextSteps" rows="4" placeholder="Get Tehsildar income certificate&#10;Submit online form on state portal&#10;Collect acknowledgement slip"></textarea>
+          </div>
+
+          <div class="form-field form-field-full">
+            <label for="custom-example">Clear citizen example (optional)</label>
+            <input type="text" id="custom-example" name="exampleText" placeholder="e.g., First graduate in family with annual income ₹2.1L applying in Semester 1">
+          </div>
+
+          <div class="form-field form-field-full">
+            <label for="custom-note">Personal reminder note (optional)</label>
+            <input type="text" id="custom-note" name="note" placeholder="e.g., Visit e-Seva center on Saturday morning">
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <button type="button" class="btn btn-secondary" id="custom-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Scheme Bookmark</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>

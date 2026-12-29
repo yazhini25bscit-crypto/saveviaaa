@@ -1,0 +1,14 @@
+{
+  "name": "savevia",
+  "version": "0.1.0",
+  "description": "Savevia — Government services scheme bookmark and citizen digital guide with organized requirements, clear examples, searchable content, and actionable checklists.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}
