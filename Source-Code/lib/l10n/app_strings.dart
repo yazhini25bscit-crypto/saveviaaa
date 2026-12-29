@@ -101,6 +101,12 @@ class AppStrings {
       'scope_keywords': 'Keywords',
       'searchByLabel': 'Search by',
       'resetFilters': 'Reset filters',
+      'schemeBenefits': 'Scheme Benefits',
+      'applicationSteps': 'Application Steps',
+      'officialLinks': 'Official Links',
+      'verificationDate': 'Last Verified',
+      'copyLink': 'Copy link',
+      'linkCopied': 'Official link copied',
     },
     'ta': {
       'appTitle': 'சேவியா (Savevia)',
@@ -191,6 +197,12 @@ class AppStrings {
       'scope_keywords': 'முக்கியச் சொற்கள்',
       'searchByLabel': 'தேடல் வகை',
       'resetFilters': 'வடிகட்டிகளை நீக்கு',
+      'schemeBenefits': 'திட்டப் பயன்கள்',
+      'applicationSteps': 'விண்ணப்பப் படிகள்',
+      'officialLinks': 'அதிகாரப்பூர்வ இணைப்புகள்',
+      'verificationDate': 'சரிபார்க்கப்பட்ட தேதி',
+      'copyLink': 'இணைப்பை நகலெடு',
+      'linkCopied': 'அதிகாரப்பூர்வ இணைப்பு நகலெடுக்கப்பட்டது',
     },
     'hi': {
       'appTitle': 'सेवविया (Savevia)',
@@ -281,6 +293,12 @@ class AppStrings {
       'scope_keywords': 'मुख्य शब्द',
       'searchByLabel': 'खोज का आधार',
       'resetFilters': 'फ़िल्टर रीसेट करें',
+      'schemeBenefits': 'योजना के लाभ',
+      'applicationSteps': 'आवेदन के चरण',
+      'officialLinks': 'आधिकारिक लिंक',
+      'verificationDate': 'सत्यापन तिथि',
+      'copyLink': 'लिंक कॉपी करें',
+      'linkCopied': 'आधिकारिक लिंक कॉपी किया गया',
     },
   };
 

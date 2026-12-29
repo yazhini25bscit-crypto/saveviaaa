@@ -68,6 +68,16 @@ class SchemeStep {
   });
 }
 
+class SchemeLink {
+  final String label;
+  final String url;
+
+  const SchemeLink({
+    required this.label,
+    required this.url,
+  });
+}
+
 class GovernmentScheme {
   final String id;
   final String title;
@@ -75,10 +85,13 @@ class GovernmentScheme {
   final SchemeCategory category;
   final String ministry;
   final String benefitHighlight;
+  final List<String> benefits;
   final String overview;
   final String applicationMode;
   final String deadlineInfo;
   final String helpline;
+  final String verifiedDate;
+  final List<SchemeLink> officialLinks;
   final List<String> eligibility;
   final List<SchemeDocument> documents;
   final List<SchemeExample> examples;
@@ -93,10 +106,13 @@ class GovernmentScheme {
     required this.category,
     required this.ministry,
     required this.benefitHighlight,
+    required this.benefits,
     required this.overview,
     required this.applicationMode,
     required this.deadlineInfo,
     required this.helpline,
+    required this.verifiedDate,
+    required this.officialLinks,
     required this.eligibility,
     required this.documents,
     required this.examples,

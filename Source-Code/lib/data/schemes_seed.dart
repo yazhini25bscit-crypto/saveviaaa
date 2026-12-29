@@ -8,11 +8,27 @@ const List<GovernmentScheme> seedSchemes = [
     category: SchemeCategory.education,
     ministry: 'Ministry of Social Justice & Education Portal',
     benefitHighlight: 'Tuition + ₹3,000–₹13,500/yr maintenance',
+    benefits: [
+      'Full reimbursement of mandatory non-refundable college tuition and exam fees.',
+      'Annual maintenance allowance: ₹3,000–₹7,000 for day scholars and up to ₹13,500 for hostellers.',
+      'Direct Benefit Transfer (DBT) straight into the student Aadhaar-seeded bank account.',
+    ],
     overview:
         'Helps students from low-income households continue college, diploma, or technical courses with tuition reimbursement and maintenance support.',
     applicationMode: 'National Scholarship Portal (NSP)',
     deadlineInfo: 'Annual cycle: Aug – Nov',
     helpline: '0120-6619540',
+    verifiedDate: '29 Dec 2026',
+    officialLinks: [
+      SchemeLink(
+        label: 'National Scholarship Portal (Apply Online)',
+        url: 'https://scholarships.gov.in',
+      ),
+      SchemeLink(
+        label: 'OTR One-Time Registration Guide',
+        url: 'https://scholarships.gov.in/otrapplication',
+      ),
+    ],
     eligibility: [
       'Enrolled in Class 11, 12, ITI, diploma, UG, or PG study at a recognized institution.',
       'Annual family income ₹2,50,000 or below.',
@@ -89,11 +105,27 @@ const List<GovernmentScheme> seedSchemes = [
     category: SchemeCategory.healthcare,
     ministry: 'National Health Authority (NHA)',
     benefitHighlight: '₹5,00,000/yr cashless family hospitalization',
+    benefits: [
+      'Up to ₹5,00,000 per family per year for secondary and tertiary hospitalization.',
+      'Covers 1,900+ procedures, diagnostics, 3 days pre-hospitalization, and 15 days post-hospitalization medicines.',
+      'Dedicated ₹5L Vaya Vandana senior citizen health cover for ages 70+ regardless of income.',
+    ],
     overview:
         'Covers cashless secondary and tertiary surgeries, diagnostics, and hospitalization across empaneled hospitals, including dedicated 70+ senior coverage.',
     applicationMode: 'Beneficiary Portal / CSC / Ayushman Mitra Desk',
     deadlineInfo: 'Open year-round',
     helpline: '14555 (Toll-Free)',
+    verifiedDate: '29 Dec 2026',
+    officialLinks: [
+      SchemeLink(
+        label: 'NHA Beneficiary e-KYC Portal',
+        url: 'https://beneficiary.nha.gov.in',
+      ),
+      SchemeLink(
+        label: 'Empaneled Hospital Search',
+        url: 'https://hospitals.pmjay.gov.in',
+      ),
+    ],
     eligibility: [
       'Listed in SECC or eligible state Ration Card / PHH household records.',
       'All senior citizens aged 70+ qualify for Vaya Vandana senior cover.',
@@ -148,11 +180,22 @@ const List<GovernmentScheme> seedSchemes = [
     category: SchemeCategory.agriculture,
     ministry: 'Ministry of Agriculture & Farmers Welfare',
     benefitHighlight: '₹6,000/yr in 3 installments',
+    benefits: [
+      '₹6,000 annual financial support paid in three equal ₹2,000 installments every 4 months.',
+      'Direct Aadhaar-linked bank transfer with zero intermediary deductions.',
+    ],
     overview:
         'Transfers ₹2,000 every four months directly to Aadhaar-seeded bank accounts of eligible landholding farmer families.',
     applicationMode: 'PM-KISAN Portal / CSC / Revenue Office',
     deadlineInfo: 'Open year-round (e-KYC required)',
     helpline: '155261',
+    verifiedDate: '28 Dec 2026',
+    officialLinks: [
+      SchemeLink(
+        label: 'PM-KISAN Official Portal',
+        url: 'https://pmkisan.gov.in',
+      ),
+    ],
     eligibility: [
       'Applicant family holds cultivable agricultural land in state land records.',
       'Mandatory e-KYC and land seeding verification completed.',
@@ -207,11 +250,22 @@ const List<GovernmentScheme> seedSchemes = [
     category: SchemeCategory.housing,
     ministry: 'Ministry of Housing & Urban Affairs',
     benefitHighlight: 'Up to ₹2.5L assistance or 4% interest subsidy',
+    benefits: [
+      'Up to ₹2.50 lakh central + state construction assistance for EWS families building on owned land.',
+      '4% home-loan interest subsidy (up to ₹1.80 lakh total benefit) for EWS/LIG/MIG homebuyers.',
+    ],
     overview:
         'Supports urban families building or buying their first pucca home through Beneficiary-Led Construction or home-loan Interest Subsidy.',
     applicationMode: 'PMAY-U 2.0 Portal / Municipal Helpdesk',
     deadlineInfo: 'Municipal verification cycles',
     helpline: '1800-11-6163',
+    verifiedDate: '27 Dec 2026',
+    officialLinks: [
+      SchemeLink(
+        label: 'PMAY-Urban 2.0 Unified Portal',
+        url: 'https://pmaymis.gov.in',
+      ),
+    ],
     eligibility: [
       'Family does not own a pucca house anywhere in India.',
       'Annual income within EWS (≤₹3L), LIG (≤₹6L), or MIG (≤₹9L).',
@@ -265,11 +319,23 @@ const List<GovernmentScheme> seedSchemes = [
     category: SchemeCategory.employment,
     ministry: 'Ministry of Housing & Urban Affairs',
     benefitHighlight: '₹10k → ₹20k → ₹50k collateral-free loan',
+    benefits: [
+      'Progressive collateral-free working capital: ₹10,000 (Tranche 1) → ₹20,000 → ₹50,000.',
+      '7% annual interest subsidy credited quarterly on timely repayment.',
+      'Up to ₹1,200/year digital cashback on UPI merchant transactions.',
+    ],
     overview:
         'Provides progressive working-capital loans with 7% interest subsidy and digital UPI cashback rewards for urban street vendors.',
     applicationMode: 'PM SVANidhi Portal / CSC / Bank',
     deadlineInfo: 'Open year-round',
     helpline: '1800-11-1979',
+    verifiedDate: '29 Dec 2026',
+    officialLinks: [
+      SchemeLink(
+        label: 'PM SVANidhi Official Portal',
+        url: 'https://pmsvanidhi.mohua.gov.in',
+      ),
+    ],
     eligibility: [
       'Street vendor holding Certificate of Vending or municipal Letter of Recommendation.',
       'No collateral or guarantor required.',
@@ -324,11 +390,22 @@ const List<GovernmentScheme> seedSchemes = [
     category: SchemeCategory.welfare,
     ministry: 'Ministry of Finance / India Post & Banks',
     benefitHighlight: '8.2% tax-free compound interest',
+    benefits: [
+      'High sovereign-backed interest rate (8.2% p.a. compounded annually) with EEE tax exemption.',
+      'Allows 50% partial withdrawal once the girl child turns 18 for higher education.',
+    ],
     overview:
         'Long-term sovereign-backed savings account for girls under age 10, building a dedicated higher-education and adulthood fund.',
     applicationMode: 'Post Office or Authorized Bank Branch',
     deadlineInfo: 'Before girl child turns 10',
     helpline: '1800-266-6868',
+    verifiedDate: '26 Dec 2026',
+    officialLinks: [
+      SchemeLink(
+        label: 'India Post — Sukanya Samriddhi Account',
+        url: 'https://www.indiapost.gov.in',
+      ),
+    ],
     eligibility: [
       'Opened by guardian for a girl child under 10 years of age.',
       'Annual deposit between ₹250 and ₹1,50,000.',

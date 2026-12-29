@@ -177,6 +177,45 @@ void main() {
     expect(find.text('All Schemes (6/6)'), findsOneWidget);
   });
 
+  testWidgets('Scheme Details shows benefits, eligibility, documents, application steps, official links, and verification date', (
+    WidgetTester tester,
+  ) async {
+    final store = SaveviaStore();
+    await tester.pumpWidget(
+      SaveviaApp(
+        store: store,
+        showSplash: false,
+        showOnboarding: false,
+        showAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Scroll Popular Schemes into clear view above bottom NavigationBar and open details
+    final schemeTarget = find.text('Post-Matric Scholarship for Higher Studies').first;
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -250));
+    await tester.pumpAndSettle();
+    await tester.tap(schemeTarget);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Last Verified: 29 Dec 2026'), findsAtLeastNWidgets(1));
+    final detailScroll = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text('Scheme Benefits'), 250, scrollable: detailScroll);
+    expect(find.text('Scheme Benefits'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Eligibility Rules'), 250, scrollable: detailScroll);
+    expect(find.text('Eligibility Rules'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Required Documents'), 250, scrollable: detailScroll);
+    expect(find.text('Required Documents'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Application Steps'), 250, scrollable: detailScroll);
+    expect(find.text('Application Steps'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Official Links'), 250, scrollable: detailScroll);
+    expect(find.text('Official Links'), findsOneWidget);
+    expect(find.text('https://scholarships.gov.in'), findsOneWidget);
+  });
+
   testWidgets('Savevia renders blue/white/green UI, switches tabs, and translates EN/TA/HI', (
     WidgetTester tester,
   ) async {
