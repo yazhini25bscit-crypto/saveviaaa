@@ -33,6 +33,29 @@ class _SaveviaAppState extends State<SaveviaApp> {
       builder: (context, _) {
         final strings = AppStrings(_store.languageCode);
 
+        final tabs = [
+          DirectoryScreen(
+            key: const ValueKey('tab-directory'),
+            store: _store,
+            strings: strings,
+          ),
+          BookmarksScreen(
+            key: const ValueKey('tab-bookmarks'),
+            store: _store,
+            strings: strings,
+          ),
+          ActivityScreen(
+            key: const ValueKey('tab-activity'),
+            store: _store,
+            strings: strings,
+          ),
+          ExamplesScreen(
+            key: const ValueKey('tab-examples'),
+            store: _store,
+            strings: strings,
+          ),
+        ];
+
         return MaterialApp(
           title: strings.text('appTitle'),
           debugShowCheckedModeBanner: false,
@@ -48,20 +71,35 @@ class _SaveviaAppState extends State<SaveviaApp> {
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: Scaffold(
             appBar: AppBar(
-              title: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              title: Row(
                 children: [
-                  Text(strings.text('appTitle')),
-                  Text(
-                    strings.text('tagline'),
-                    style: Theme.of(context).textTheme.bodySmall,
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      gradient: AppGradients.actionButton,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.bookmark_added_rounded,
+                      color: AppPalette.crispWhite,
+                      size: 19,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      strings.text('appTitle'),
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),
               actions: [
                 PopupMenuButton<String>(
                   tooltip: 'Select Language',
-                  icon: const Icon(Icons.translate),
+                  icon: const Icon(Icons.translate_rounded),
                   onSelected: _store.setLanguage,
                   itemBuilder: (_) => AppStrings.languageNames.entries
                       .map(
@@ -70,7 +108,11 @@ class _SaveviaAppState extends State<SaveviaApp> {
                           child: Row(
                             children: [
                               if (_store.languageCode == e.key)
-                                const Icon(Icons.check, size: 18)
+                                const Icon(
+                                  Icons.check_rounded,
+                                  size: 18,
+                                  color: AppPalette.civicGreen,
+                                )
                               else
                                 const SizedBox(width: 18),
                               const SizedBox(width: 8),
@@ -85,21 +127,28 @@ class _SaveviaAppState extends State<SaveviaApp> {
                   tooltip: 'Toggle Theme',
                   icon: Icon(
                     _store.themeMode == ThemeMode.dark
-                        ? Icons.light_mode
-                        : Icons.dark_mode,
+                        ? Icons.light_mode_rounded
+                        : Icons.dark_mode_rounded,
                   ),
                   onPressed: _store.toggleThemeMode,
                 ),
               ],
             ),
-            body: IndexedStack(
-              index: _selectedIndex,
-              children: [
-                DirectoryScreen(store: _store, strings: strings),
-                BookmarksScreen(store: _store, strings: strings),
-                ActivityScreen(store: _store, strings: strings),
-                ExamplesScreen(store: _store, strings: strings),
-              ],
+            body: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 260),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0.02, 0),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: child,
+                ),
+              ),
+              child: tabs[_selectedIndex],
             ),
             bottomNavigationBar: NavigationBar(
               selectedIndex: _selectedIndex,
@@ -107,28 +156,30 @@ class _SaveviaAppState extends State<SaveviaApp> {
               destinations: [
                 NavigationDestination(
                   icon: const Icon(Icons.explore_outlined),
-                  selectedIcon: const Icon(Icons.explore),
+                  selectedIcon: const Icon(Icons.explore_rounded),
                   label: strings.text('navDirectory'),
                 ),
                 NavigationDestination(
                   icon: Badge(
+                    backgroundColor: AppPalette.civicGreen,
                     label: Text('${_store.bookmarkCount}'),
-                    child: const Icon(Icons.bookmark_outline),
+                    child: const Icon(Icons.bookmark_outline_rounded),
                   ),
                   selectedIcon: Badge(
+                    backgroundColor: AppPalette.civicGreen,
                     label: Text('${_store.bookmarkCount}'),
-                    child: const Icon(Icons.bookmark),
+                    child: const Icon(Icons.bookmark_rounded),
                   ),
                   label: strings.text('navBookmarks'),
                 ),
                 NavigationDestination(
                   icon: const Icon(Icons.checklist_outlined),
-                  selectedIcon: const Icon(Icons.checklist),
+                  selectedIcon: const Icon(Icons.checklist_rounded),
                   label: strings.text('navActivity'),
                 ),
                 NavigationDestination(
-                  icon: const Icon(Icons.lightbulb_outline),
-                  selectedIcon: const Icon(Icons.lightbulb),
+                  icon: const Icon(Icons.lightbulb_outline_rounded),
+                  selectedIcon: const Icon(Icons.lightbulb_rounded),
                   label: strings.text('navExamples'),
                 ),
               ],

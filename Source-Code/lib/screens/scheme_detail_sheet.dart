@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../core/theme/app_theme.dart';
 import '../l10n/app_strings.dart';
 import '../models/scheme.dart';
 import '../state/savevia_store.dart';
@@ -43,6 +44,7 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
         final scheme = widget.scheme;
         final bookmark = widget.store.bookmarkFor(scheme.id);
         final progress = widget.store.progressFor(scheme);
+        final theme = Theme.of(context);
 
         return Scaffold(
           appBar: AppBar(
@@ -53,7 +55,12 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
                     ? strings.text('bookmarked')
                     : strings.text('bookmark'),
                 icon: Icon(
-                  bookmark != null ? Icons.bookmark : Icons.bookmark_border,
+                  bookmark != null
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_outline_rounded,
+                  color: bookmark != null
+                      ? AppPalette.civicGreen
+                      : AppPalette.primaryBlue,
                 ),
                 onPressed: () => widget.store.toggleBookmark(scheme),
               ),
@@ -62,16 +69,43 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Text(
-                scheme.title,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  gradient: AppGradients.heroBanner,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          AppIcons.forCategory(scheme.category),
+                          color: AppPalette.crispWhite,
+                          size: 26,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            scheme.ministry,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: AppPalette.crispWhite.withValues(alpha: 0.9),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                scheme.ministry,
-                style: Theme.of(context).textTheme.bodySmall,
+                    const SizedBox(height: 8),
+                    Text(
+                      scheme.title,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        color: AppPalette.crispWhite,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 12),
               Card(
@@ -80,16 +114,36 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        '${strings.text('readiness')}: ${progress.done}/${progress.total} (${(progress.ratio * 100).round()}%)',
-                        style: Theme.of(context).textTheme.titleSmall,
+                      TweenAnimationBuilder<double>(
+                        tween: Tween<double>(begin: 0, end: progress.ratio),
+                        duration: const Duration(milliseconds: 350),
+                        builder: (context, val, _) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${strings.text('readiness')}: ${progress.done}/${progress.total} (${(val * 100).round()}%)',
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(999),
+                              child: LinearProgressIndicator(
+                                value: val,
+                                minHeight: 8,
+                                color: AppPalette.civicGreen,
+                                backgroundColor:
+                                    AppPalette.primaryBlue.withValues(alpha: 0.14),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(height: 6),
-                      LinearProgressIndicator(value: progress.ratio),
                       const SizedBox(height: 12),
                       Text(
                         strings.text('stageLabel'),
-                        style: Theme.of(context).textTheme.labelLarge,
+                        style: theme.textTheme.labelLarge,
                       ),
                       const SizedBox(height: 6),
                       Wrap(
@@ -98,8 +152,16 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
                         children: BookmarkStage.values.map((stage) {
                           final selected = bookmark?.stage == stage;
                           return ChoiceChip(
+                            avatar: Icon(
+                              AppIcons.forStage(stage),
+                              size: 16,
+                              color: selected
+                                  ? AppPalette.civicGreen
+                                  : AppPalette.primaryBlue,
+                            ),
                             label: Text(strings.stageLabelFor(stage)),
                             selected: selected,
+                            selectedColor: AppPalette.mintTint,
                             onSelected: (_) =>
                                 widget.store.updateStage(scheme, stage),
                           );
@@ -111,20 +173,25 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
                         decoration: InputDecoration(
                           labelText: strings.text('noteLabel'),
                           hintText: strings.text('noteHint'),
+                          prefixIcon: const Icon(
+                            Icons.edit_note_rounded,
+                            color: AppPalette.primaryBlue,
+                          ),
                         ),
                         maxLines: 2,
                       ),
                       const SizedBox(height: 8),
                       Align(
                         alignment: Alignment.centerRight,
-                        child: FilledButton.tonal(
+                        child: FilledButton.tonalIcon(
                           onPressed: () {
                             widget.store.updateNote(scheme, _noteController.text);
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(content: Text(strings.text('saveNote'))),
                             );
                           },
-                          child: Text(strings.text('saveNote')),
+                          icon: const Icon(Icons.save_rounded, size: 17),
+                          label: Text(strings.text('saveNote')),
                         ),
                       ),
                     ],
@@ -138,10 +205,7 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        scheme.overview,
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
+                      Text(scheme.overview, style: theme.textTheme.bodyMedium),
                       const SizedBox(height: 10),
                       _FactRow(label: strings.text('benefit'), value: scheme.benefitHighlight),
                       _FactRow(label: strings.text('channel'), value: scheme.applicationMode),
@@ -150,9 +214,10 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
                       const SizedBox(height: 10),
                       Text(
                         strings.text('eligibility'),
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: AppPalette.primaryBlue,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       for (final rule in scheme.eligibility)
@@ -167,21 +232,40 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
               const SizedBox(height: 12),
               Text(
                 strings.text('requirements'),
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               const SizedBox(height: 6),
               for (final doc in scheme.documents)
-                Card(
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  margin: const EdgeInsets.only(bottom: 8),
+                  decoration: BoxDecoration(
+                    color: widget.store.isChecked(scheme.id, 'doc:${doc.id}')
+                        ? AppPalette.mintTint.withValues(
+                            alpha: theme.brightness == Brightness.dark ? 0.2 : 1,
+                          )
+                        : (theme.cardTheme.color ?? theme.colorScheme.surface),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: widget.store.isChecked(scheme.id, 'doc:${doc.id}')
+                          ? AppPalette.civicGreen
+                          : theme.colorScheme.outlineVariant.withValues(alpha: 0.7),
+                    ),
+                  ),
                   child: CheckboxListTile(
+                    activeColor: AppPalette.civicGreen,
                     value: widget.store.isChecked(scheme.id, 'doc:${doc.id}'),
                     onChanged: (_) => widget.store.toggleChecklist(
                       scheme,
                       'doc:${doc.id}',
                       doc.label,
                     ),
-                    title: Text(doc.label),
+                    title: Text(
+                      doc.label,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
                     subtitle: Text('${doc.hint}\n${doc.example}'),
                     isThreeLine: true,
                   ),
@@ -189,14 +273,36 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
               const SizedBox(height: 12),
               Text(
                 strings.text('nextSteps'),
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               const SizedBox(height: 6),
               for (var i = 0; i < scheme.nextSteps.length; i++)
-                Card(
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  margin: const EdgeInsets.only(bottom: 8),
+                  decoration: BoxDecoration(
+                    color: widget.store.isChecked(
+                      scheme.id,
+                      'step:${scheme.nextSteps[i].id}',
+                    )
+                        ? AppPalette.mintTint.withValues(
+                            alpha: theme.brightness == Brightness.dark ? 0.2 : 1,
+                          )
+                        : (theme.cardTheme.color ?? theme.colorScheme.surface),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: widget.store.isChecked(
+                        scheme.id,
+                        'step:${scheme.nextSteps[i].id}',
+                      )
+                          ? AppPalette.civicGreen
+                          : theme.colorScheme.outlineVariant.withValues(alpha: 0.7),
+                    ),
+                  ),
                   child: CheckboxListTile(
+                    activeColor: AppPalette.civicGreen,
                     value: widget.store.isChecked(
                       scheme.id,
                       'step:${scheme.nextSteps[i].id}',
@@ -206,7 +312,10 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
                       'step:${scheme.nextSteps[i].id}',
                       scheme.nextSteps[i].title,
                     ),
-                    title: Text('Step ${i + 1}: ${scheme.nextSteps[i].title}'),
+                    title: Text(
+                      'Step ${i + 1}: ${scheme.nextSteps[i].title}',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
                     subtitle: Text(
                       '${scheme.nextSteps[i].detail}\n${scheme.nextSteps[i].channel} • ${scheme.nextSteps[i].timeline}',
                     ),
@@ -216,9 +325,9 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
               const SizedBox(height: 12),
               Text(
                 strings.text('clearExamples'),
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               const SizedBox(height: 6),
               for (final ex in scheme.examples)
@@ -230,16 +339,23 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
                       children: [
                         Text(
                           ex.title,
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: AppPalette.primaryBlue,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text('Profile: ${ex.profile}'),
                         const SizedBox(height: 4),
                         Text('Outcome: ${ex.outcome}'),
                         const SizedBox(height: 4),
-                        Text('Tip: ${ex.takeaway}'),
+                        Text(
+                          'Tip: ${ex.takeaway}',
+                          style: const TextStyle(
+                            color: AppPalette.civicGreen,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ],
                     ),
                   ),

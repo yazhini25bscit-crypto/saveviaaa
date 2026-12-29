@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../core/theme/app_theme.dart';
 import '../l10n/app_strings.dart';
 import '../state/savevia_store.dart';
 import 'scheme_detail_sheet.dart';
@@ -16,67 +17,125 @@ class ExamplesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final schemes = store.schemes;
+    final theme = Theme.of(context);
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text(
-          strings.text('clearExamples'),
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: AppGradients.heroBanner,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.lightbulb_rounded,
+                color: AppPalette.crispWhite,
+                size: 28,
               ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  strings.text('clearExamples'),
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: AppPalette.crispWhite,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         for (final scheme in schemes)
           if (scheme.examples.isNotEmpty)
             Card(
               margin: const EdgeInsets.only(bottom: 12),
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      scheme.title,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
+                    Row(
+                      children: [
+                        Icon(
+                          AppIcons.forCategory(scheme.category),
+                          color: AppPalette.primaryBlue,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            scheme.title,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    for (final ex in scheme.examples) ...[
-                      Text(
-                        ex.title,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      const SizedBox(height: 2),
-                      Text('• ${ex.profile}'),
-                      Text('• ${ex.outcome}'),
-                      Text('• ${ex.takeaway}'),
-                      const SizedBox(height: 6),
-                    ],
-                    if (scheme.documents.isNotEmpty)
-                      Text(
-                        scheme.documents.first.example,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.primary,
-                          fontWeight: FontWeight.w600,
+                    const SizedBox(height: 10),
+                    for (final ex in scheme.examples)
+                      Container(
+                        width: double.infinity,
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          gradient: AppGradients.benefitPanel(theme.brightness),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              ex.title,
+                              style: const TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                            const SizedBox(height: 4),
+                            Text('• ${ex.profile}'),
+                            Text('• ${ex.outcome}'),
+                            Text('• ${ex.takeaway}'),
+                          ],
                         ),
                       ),
-                    const SizedBox(height: 8),
+                    if (scheme.documents.isNotEmpty)
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.description_rounded,
+                            size: 16,
+                            color: AppPalette.civicGreen,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              scheme.documents.first.example,
+                              style: const TextStyle(
+                                color: AppPalette.civicGreen,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    const SizedBox(height: 10),
                     Align(
                       alignment: Alignment.centerRight,
-                      child: FilledButton.tonal(
+                      child: FilledButton.tonalIcon(
                         onPressed: () {
                           Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => SchemeDetailScreen(
+                            buildSmoothRoute(
+                              SchemeDetailScreen(
                                 scheme: scheme,
                                 store: store,
                               ),
                             ),
                           );
                         },
-                        child: Text(strings.text('openGuide')),
+                        icon: const Icon(Icons.checklist_rounded, size: 17),
+                        label: Text(strings.text('openGuide')),
                       ),
                     ),
                   ],

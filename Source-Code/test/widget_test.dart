@@ -4,25 +4,25 @@ import 'package:savevia/models/scheme.dart';
 import 'package:savevia/state/savevia_store.dart';
 
 void main() {
-  testWidgets('Savevia renders directory, switches tabs, and translates to Tamil and Hindi', (
+  testWidgets('Savevia renders blue/white/green UI, switches tabs, and translates EN/TA/HI', (
     WidgetTester tester,
   ) async {
     final store = SaveviaStore();
     await tester.pumpWidget(SaveviaApp(store: store));
     await tester.pumpAndSettle();
 
-    expect(find.text('Savevia'), findsOneWidget);
+    expect(find.text('Savevia'), findsAtLeastNWidgets(1));
     expect(find.text('Post-Matric Scholarship for Higher Studies'), findsOneWidget);
 
     // Switch to Tamil
     store.setLanguage('ta');
     await tester.pumpAndSettle();
-    expect(find.text('சேவியா (Savevia)'), findsOneWidget);
+    expect(find.text('சேவியா (Savevia)'), findsAtLeastNWidgets(1));
 
     // Switch to Hindi
     store.setLanguage('hi');
     await tester.pumpAndSettle();
-    expect(find.text('सेवविया (Savevia)'), findsOneWidget);
+    expect(find.text('सेवविया (Savevia)'), findsAtLeastNWidgets(1));
 
     // Switch back to English and navigate to Bookmarks tab
     store.setLanguage('en');

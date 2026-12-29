@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../core/theme/app_theme.dart';
 import '../l10n/app_strings.dart';
 import '../models/scheme.dart';
 import '../state/savevia_store.dart';
@@ -20,11 +21,32 @@ class BookmarksScreen extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         for (final stage in BookmarkStage.values) ...[
-          Text(
-            '${strings.stageLabelFor(stage)} (${store.schemesInStage(stage).length})',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: stage == BookmarkStage.ready || stage == BookmarkStage.submitted
+                      ? AppPalette.mintTint
+                      : AppPalette.skyTint,
+                  borderRadius: BorderRadius.circular(10),
                 ),
+                child: Icon(
+                  AppIcons.forStage(stage),
+                  size: 18,
+                  color: stage == BookmarkStage.ready || stage == BookmarkStage.submitted
+                      ? AppPalette.civicGreen
+                      : AppPalette.primaryBlue,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                '${strings.stageLabelFor(stage)} (${store.schemesInStage(stage).length})',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+              ),
+            ],
           ),
           const SizedBox(height: 8),
           if (store.schemesInStage(stage).isEmpty)
@@ -41,7 +63,7 @@ class BookmarksScreen extends StatelessWidget {
                 store: store,
                 strings: strings,
               ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
         ],
       ],
     );
@@ -65,31 +87,78 @@ class _BookmarkStageTile extends StatelessWidget {
     final progress = store.progressFor(scheme);
 
     return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
-        title: Text(
-          scheme.title,
-          style: const TextStyle(fontWeight: FontWeight.w600),
-        ),
-        subtitle: Text(
-          [
-            '${strings.text('readiness')}: ${progress.done}/${progress.total}',
-            if (bookmark != null && bookmark.note.isNotEmpty) bookmark.note,
-          ].join('\n'),
-        ),
-        isThreeLine: bookmark != null && bookmark.note.isNotEmpty,
-        trailing: FilledButton.tonal(
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => SchemeDetailScreen(
-                  scheme: scheme,
-                  store: store,
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  AppIcons.forCategory(scheme.category),
+                  color: AppPalette.primaryBlue,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    scheme.title,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0, end: progress.ratio),
+              duration: const Duration(milliseconds: 300),
+              builder: (context, val, _) => LinearProgressIndicator(
+                value: val,
+                minHeight: 6,
+                color: AppPalette.civicGreen,
+                backgroundColor: AppPalette.primaryBlue.withValues(alpha: 0.14),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              '${strings.text('readiness')}: ${progress.done}/${progress.total}',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            if (bookmark != null && bookmark.note.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  gradient: AppGradients.benefitPanel(Theme.of(context).brightness),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  bookmark.note,
+                  style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
-            );
-          },
-          child: Text(strings.text('openGuide')),
+            ],
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.tonalIcon(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    buildSmoothRoute(
+                      SchemeDetailScreen(
+                        scheme: scheme,
+                        store: store,
+                      ),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.arrow_forward_rounded, size: 17),
+                label: Text(strings.text('openGuide')),
+              ),
+            ),
+          ],
         ),
       ),
     );
