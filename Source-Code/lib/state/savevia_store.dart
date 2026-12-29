@@ -7,6 +7,10 @@ class SaveviaStore extends ChangeNotifier {
   ThemeMode _themeMode = ThemeMode.system;
   String _searchQuery = '';
   SchemeCategory? _selectedCategory;
+  bool _isSignedIn = false;
+  bool _isGuest = false;
+  String _userName = 'Citizen';
+  String _userEmail = '';
 
   final List<GovernmentScheme> _schemes = List<GovernmentScheme>.from(seedSchemes);
   final Map<String, BookmarkRecord> _bookmarks = {
@@ -50,9 +54,49 @@ class SaveviaStore extends ChangeNotifier {
   ThemeMode get themeMode => _themeMode;
   String get searchQuery => _searchQuery;
   SchemeCategory? get selectedCategory => _selectedCategory;
+  bool get isSignedIn => _isSignedIn;
+  bool get isGuest => _isGuest;
+  String get userName => _userName;
+  String get userEmail => _userEmail;
   List<GovernmentScheme> get schemes => List.unmodifiable(_schemes);
   List<ActivityLogItem> get activity => List.unmodifiable(_activity);
   int get bookmarkCount => _bookmarks.length;
+
+  void signIn({required String email}) {
+    final cleanEmail = email.trim();
+    _isSignedIn = true;
+    _isGuest = false;
+    _userEmail = cleanEmail;
+    _userName = cleanEmail.contains('@') ? cleanEmail.split('@').first : 'Citizen';
+    notifyListeners();
+  }
+
+  void registerUser({
+    required String name,
+    required String email,
+  }) {
+    _isSignedIn = true;
+    _isGuest = false;
+    _userName = name.trim();
+    _userEmail = email.trim();
+    notifyListeners();
+  }
+
+  void continueAsGuest({String displayName = 'Citizen Guest'}) {
+    _isSignedIn = true;
+    _isGuest = true;
+    _userName = displayName.trim().isEmpty ? 'Citizen Guest' : displayName.trim();
+    _userEmail = '';
+    notifyListeners();
+  }
+
+  void signOut() {
+    _isSignedIn = false;
+    _isGuest = false;
+    _userName = 'Citizen';
+    _userEmail = '';
+    notifyListeners();
+  }
 
   void setLanguage(String code) {
     if (!const ['en', 'ta', 'hi'].contains(code) || _languageCode == code) return;

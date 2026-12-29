@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/theme/app_theme.dart';
 import 'l10n/app_strings.dart';
 import 'screens/activity_screen.dart';
+import 'screens/auth_screens.dart';
 import 'screens/bookmarks_screen.dart';
 import 'screens/directory_screen.dart';
 import 'screens/examples_screen.dart';
@@ -13,6 +14,7 @@ class SaveviaApp extends StatefulWidget {
   final SaveviaStore? store;
   final bool showSplash;
   final bool showOnboarding;
+  final bool showAuth;
   final Duration splashDuration;
 
   const SaveviaApp({
@@ -20,6 +22,7 @@ class SaveviaApp extends StatefulWidget {
     this.store,
     this.showSplash = true,
     this.showOnboarding = true,
+    this.showAuth = true,
     this.splashDuration = const Duration(milliseconds: 1800),
   });
 
@@ -39,6 +42,9 @@ class _SaveviaAppState extends State<SaveviaApp> {
     _store = widget.store ?? SaveviaStore();
     _showingSplash = widget.showSplash;
     _showingOnboarding = widget.showOnboarding;
+    if (!widget.showAuth && !_store.isSignedIn) {
+      _store.continueAsGuest();
+    }
   }
 
   @override
@@ -99,7 +105,13 @@ class _SaveviaAppState extends State<SaveviaApp> {
                         onLanguageChanged: _store.setLanguage,
                         onComplete: () => setState(() => _showingOnboarding = false),
                       )
-                    : Scaffold(
+                    : !_store.isSignedIn
+                        ? LoginScreen(
+                            key: const ValueKey('savevia-login'),
+                            store: _store,
+                            strings: strings,
+                          )
+                        : Scaffold(
                         key: const ValueKey('savevia-home'),
                         appBar: AppBar(
               title: Row(
@@ -163,6 +175,12 @@ class _SaveviaAppState extends State<SaveviaApp> {
                   ),
                   onPressed: _store.toggleThemeMode,
                 ),
+                if (widget.showAuth)
+                  IconButton(
+                    tooltip: strings.text('signOut'),
+                    icon: const Icon(Icons.logout_rounded),
+                    onPressed: _store.signOut,
+                  ),
               ],
             ),
             body: AnimatedSwitcher(

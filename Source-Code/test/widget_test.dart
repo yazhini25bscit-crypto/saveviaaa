@@ -1,10 +1,29 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:savevia/app.dart';
 import 'package:savevia/models/scheme.dart';
+import 'package:savevia/screens/auth_screens.dart';
 import 'package:savevia/state/savevia_store.dart';
 
 void main() {
-  testWidgets('Savevia animated splash transitions into 3-screen onboarding and home', (
+  test('AuthValidators validate name, email, mobile, and passwords properly', () {
+    expect(AuthValidators.validateName('A'), isNotNull);
+    expect(AuthValidators.validateName('Priya'), isNull);
+
+    expect(AuthValidators.validateEmail('bad-email'), isNotNull);
+    expect(AuthValidators.validateEmail('priya@example.com'), isNull);
+
+    expect(AuthValidators.validateMobile('12345'), isNotNull);
+    expect(AuthValidators.validateMobile('9876543210'), isNull);
+
+    expect(AuthValidators.validatePassword('123'), isNotNull);
+    expect(AuthValidators.validatePassword('secret123'), isNull);
+
+    expect(AuthValidators.validateConfirmPassword('other', 'secret123'), isNotNull);
+    expect(AuthValidators.validateConfirmPassword('secret123', 'secret123'), isNull);
+  });
+
+  testWidgets('Savevia splash transitions through 3-screen onboarding to Login and Guest mode', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -20,44 +39,36 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pumpAndSettle();
 
-    // Onboarding Slide 1: Scheme Search
+    // Onboarding slides 1 -> 2 -> 3
     expect(find.text('Search Schemes Easily'), findsOneWidget);
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-
-    // Onboarding Slide 2: Bookmark & Eligibility
     expect(find.text('Bookmark & Verify Eligibility'), findsOneWidget);
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-
-    // Onboarding Slide 3: Document Checklist
     expect(find.text('Document Checklist & Next Steps'), findsOneWidget);
     await tester.tap(find.text('Get Started'));
     await tester.pumpAndSettle();
 
-    // Arrives at Home Directory
-    expect(find.text('Post-Matric Scholarship for Higher Studies'), findsOneWidget);
-  });
+    // Arrives at Login screen
+    expect(find.text('Welcome to Savevia'), findsOneWidget);
 
-  testWidgets('Onboarding Skip button goes directly to Home Directory', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(
-      const SaveviaApp(
-        showSplash: false,
-        showOnboarding: true,
-      ),
-    );
+    // Validation triggers on empty Sign In
+    await tester.tap(find.text('Sign In'));
     await tester.pumpAndSettle();
+    expect(find.text('Email address is required.'), findsOneWidget);
 
-    expect(find.text('Search Schemes Easily'), findsOneWidget);
-    await tester.tap(find.text('Skip'));
+    // Guest login screen flow
+    await tester.tap(find.text('Continue as Guest'));
+    await tester.pumpAndSettle();
+    expect(find.text('Guest Access Mode'), findsAtLeastNWidgets(1));
+    await tester.tap(find.text('Enter Savevia as Guest'));
     await tester.pumpAndSettle();
 
     expect(find.text('Post-Matric Scholarship for Higher Studies'), findsOneWidget);
   });
 
-  testWidgets('Savevia renders blue/white/green UI, switches tabs, and translates EN/TA/HI', (
+  testWidgets('Registration and Forgot Password screens validate and function properly', (
     WidgetTester tester,
   ) async {
     final store = SaveviaStore();
@@ -66,20 +77,66 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    // Navigate to Forgot Password
+    await tester.tap(find.text('Forgot Password?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reset Password'), findsAtLeastNWidgets(1));
+    await tester.enterText(find.byType(TextFormField).first, 'citizen@savevia.in');
+    await tester.tap(find.text('Send Reset Link'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('citizen@savevia.in'), findsAtLeastNWidgets(1));
+
+    await tester.tap(find.text('Back to Login'));
+    await tester.pumpAndSettle();
+
+    // Navigate to Registration
+    final createLink = find.text('New to Savevia? Create Account');
+    await tester.ensureVisible(createLink);
+    await tester.tap(createLink);
+    await tester.pumpAndSettle();
+    expect(find.text('Create Citizen Account'), findsAtLeastNWidgets(1));
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Ananya');
+    await tester.enterText(fields.at(1), 'ananya@savevia.in');
+    await tester.enterText(fields.at(2), '9876543210');
+    await tester.enterText(fields.at(3), 'savevia123');
+    await tester.enterText(fields.at(4), 'savevia123');
+    final createBtn = find.text('Create Account');
+    await tester.ensureVisible(createBtn);
+    await tester.tap(createBtn);
+    await tester.pumpAndSettle();
+
+    expect(store.isSignedIn, isTrue);
+    expect(store.userName, 'Ananya');
+    expect(find.text('Post-Matric Scholarship for Higher Studies'), findsOneWidget);
+  });
+
+  testWidgets('Savevia renders blue/white/green UI, switches tabs, and translates EN/TA/HI', (
+    WidgetTester tester,
+  ) async {
+    final store = SaveviaStore();
+    await tester.pumpWidget(
+      SaveviaApp(
+        store: store,
+        showSplash: false,
+        showOnboarding: false,
+        showAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
     expect(find.text('Savevia'), findsAtLeastNWidgets(1));
     expect(find.text('Post-Matric Scholarship for Higher Studies'), findsOneWidget);
 
-    // Switch to Tamil
     store.setLanguage('ta');
     await tester.pumpAndSettle();
     expect(find.text('சேவியா (Savevia)'), findsAtLeastNWidgets(1));
 
-    // Switch to Hindi
     store.setLanguage('hi');
     await tester.pumpAndSettle();
     expect(find.text('सेवविया (Savevia)'), findsAtLeastNWidgets(1));
 
-    // Switch back to English and navigate to Bookmarks tab
     store.setLanguage('en');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Bookmarks'));
@@ -90,7 +147,6 @@ void main() {
   test('SaveviaStore search, bookmarking, and checklist readiness work cleanly', () {
     final store = SaveviaStore();
 
-    // Search filters by requirement / keyword
     store.setSearchQuery('Tehsildar');
     expect(store.filteredSchemes.length, 2);
     expect(
@@ -98,13 +154,11 @@ void main() {
       containsAll(['post-matric-scholarship', 'pmay-urban-housing']),
     );
 
-    // Clear search and filter by category
     store.setSearchQuery('');
     store.setCategory(SchemeCategory.healthcare);
     expect(store.filteredSchemes.length, 1);
     expect(store.filteredSchemes.first.id, 'ayushman-health-cover');
 
-    // Checklist completion updates readiness and activity log
     final pmJay = store.filteredSchemes.first;
     final initialActivityCount = store.activity.length;
     store.toggleChecklist(pmJay, 'doc:${pmJay.documents.first.id}', pmJay.documents.first.label);
