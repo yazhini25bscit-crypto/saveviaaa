@@ -110,6 +110,11 @@ class AppStrings {
       'removeBookmark': 'Remove',
       'bookmarkRemoved': 'Removed from bookmarks',
       'undo': 'Undo',
+      'savedSearchHint': 'Search saved schemes or notes...',
+      'allStages': 'All Stages',
+      'clearAll': 'Clear All',
+      'clearAllConfirm': 'Remove all saved scheme bookmarks?',
+      'cancel': 'Cancel',
     },
     'ta': {
       'appTitle': 'சேவியா (Savevia)',
@@ -209,6 +214,11 @@ class AppStrings {
       'removeBookmark': 'நீக்கு',
       'bookmarkRemoved': 'புக்மார்க்கிலிருந்து நீக்கப்பட்டது',
       'undo': 'செயல்தவிர்',
+      'savedSearchHint': 'சேமித்த திட்டங்கள் அல்லது குறிப்புகளைத் தேடு...',
+      'allStages': 'அனைத்து நிலைகளும்',
+      'clearAll': 'அனைத்தும் நீக்கு',
+      'clearAllConfirm': 'சேமித்த அனைத்து திட்டங்களையும் நீக்கவா?',
+      'cancel': 'ரத்து செய்',
     },
     'hi': {
       'appTitle': 'सेवविया (Savevia)',
@@ -308,6 +318,11 @@ class AppStrings {
       'removeBookmark': 'हटाएं',
       'bookmarkRemoved': 'बुकमार्क से हटाया गया',
       'undo': 'पूर्ववत करें',
+      'savedSearchHint': 'सहेजी गई योजनाएं या नोट्स खोजें...',
+      'allStages': 'सभी चरण',
+      'clearAll': 'सभी हटाएं',
+      'clearAllConfirm': 'क्या सभी सहेजे गए बुकमार्क हटा दें?',
+      'cancel': 'रद्द करें',
     },
   };
 

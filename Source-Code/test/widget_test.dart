@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:savevia/app.dart';
 import 'package:savevia/models/scheme.dart';
 import 'package:savevia/screens/auth_screens.dart';
+import 'package:savevia/screens/bookmarks_screen.dart';
 import 'package:savevia/state/savevia_storage.dart';
 import 'package:savevia/state/savevia_store.dart';
 
@@ -275,9 +276,31 @@ void main() {
 
     await tester.tap(find.text('Bookmarks'));
     await tester.pumpAndSettle();
-    expect(find.text('Gathering Docs (1)'), findsOneWidget);
-    expect(find.text('Remove'), findsAtLeastNWidgets(1));
+    expect(find.text('Saved Schemes (2)'), findsOneWidget);
+    expect(find.text('All Stages'), findsOneWidget);
 
+    // Search saved schemes by note/title
+    await tester.enterText(find.byType(TextField).first, 'Tehsildar');
+    await tester.pumpAndSettle();
+    expect(find.text('1/2 shown'), findsOneWidget);
+    expect(find.text('Post-Matric Scholarship for Higher Studies'), findsOneWidget);
+
+    // Reset filter and test Stage filter
+    await tester.tap(find.text('Reset filters'));
+    await tester.pumpAndSettle();
+    expect(find.text('2/2 shown'), findsOneWidget);
+
+    await tester.tap(find.text('Gathering Docs'));
+    await tester.pumpAndSettle();
+    expect(find.text('1/2 shown'), findsOneWidget);
+
+    // Remove bookmark and Undo
+    final bookmarksScroll = find.descendant(
+      of: find.byType(BookmarksScreen),
+      matching: find.byType(Scrollable),
+    ).first;
+    await tester.drag(bookmarksScroll, const Offset(0, -260));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Remove').first);
     await tester.pumpAndSettle();
     expect(store.bookmarkCount, 1);
@@ -340,7 +363,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Bookmarks'));
     await tester.pumpAndSettle();
-    expect(find.text('Gathering Docs (1)'), findsOneWidget);
+    expect(find.text('Saved Schemes (2)'), findsOneWidget);
   });
 
   test('SaveviaStore searches accurately by name, category, department, and keywords', () {
