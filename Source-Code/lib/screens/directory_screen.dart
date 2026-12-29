@@ -56,8 +56,9 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
     final popular = store.popularSchemes;
     final saved = store.savedSchemes;
     final theme = Theme.of(context);
-    final isFiltered =
-        store.searchQuery.trim().isNotEmpty || store.selectedCategory != null;
+    final isFiltered = store.searchQuery.trim().isNotEmpty ||
+        store.selectedCategory != null ||
+        store.selectedDepartment != null;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -140,29 +141,101 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
         ),
         const SizedBox(height: 14),
 
-        // Search Bar
-        TextField(
-          controller: _searchController,
-          onChanged: store.setSearchQuery,
-          decoration: InputDecoration(
-            prefixIcon: const Icon(
-              Icons.search_rounded,
-              color: AppPalette.primaryBlue,
+        // Search Bar + Compact Department Filter + Scope Chips (Name, Category, Department, Keywords)
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _searchController,
+                onChanged: store.setSearchQuery,
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(
+                    Icons.search_rounded,
+                    color: AppPalette.primaryBlue,
+                  ),
+                  suffixIcon: store.searchQuery.isNotEmpty
+                      ? IconButton(
+                          tooltip: 'Clear',
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: () {
+                            _searchController.clear();
+                            store.setSearchQuery('');
+                          },
+                        )
+                      : null,
+                  hintText: strings.text('searchHint'),
+                ),
+              ),
             ),
-            suffixIcon: store.searchQuery.isNotEmpty
-                ? IconButton(
-                    tooltip: 'Clear',
-                    icon: const Icon(Icons.close_rounded),
-                    onPressed: () {
-                      _searchController.clear();
-                      store.setSearchQuery('');
-                    },
-                  )
-                : null,
-            hintText: strings.text('searchHint'),
+            const SizedBox(width: 8),
+            PopupMenuButton<String?>(
+              tooltip: 'Filter by Department',
+              onSelected: store.setDepartment,
+              itemBuilder: (_) => [
+                PopupMenuItem<String?>(
+                  value: null,
+                  child: Text(strings.text('allCategories')),
+                ),
+                for (final dept in store.departments)
+                  PopupMenuItem<String?>(
+                    value: dept,
+                    child: Text(dept),
+                  ),
+              ],
+              child: Container(
+                height: 52,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: store.selectedDepartment != null
+                      ? AppPalette.mintTint
+                      : theme.cardTheme.color ?? theme.colorScheme.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: store.selectedDepartment != null
+                        ? AppPalette.civicGreen
+                        : theme.colorScheme.outlineVariant,
+                  ),
+                ),
+                child: Icon(
+                  Icons.account_balance_rounded,
+                  color: store.selectedDepartment != null
+                      ? AppPalette.civicGreen
+                      : AppPalette.primaryBlue,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Text(
+                  '${strings.text('searchByLabel')}:',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              for (final scope in SearchScope.values)
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: ChoiceChip(
+                    visualDensity: VisualDensity.compact,
+                    label: Text(strings.searchScopeLabel(scope)),
+                    selected: store.searchScope == scope,
+                    selectedColor: AppPalette.skyTint,
+                    onSelected: (_) => store.setSearchScope(scope),
+                  ),
+                ),
+            ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
 
         // Categories Section
         _SectionHeader(
@@ -409,7 +482,17 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
         const SizedBox(height: 18),
         _SectionHeader(
           icon: Icons.explore_rounded,
-          title: strings.text('allSchemes'),
+          title: '${strings.text('allSchemes')} (${schemes.length}/${store.schemes.length})',
+          trailing: isFiltered
+              ? TextButton.icon(
+                  onPressed: () {
+                    _searchController.clear();
+                    store.resetSearchFilters();
+                  },
+                  icon: const Icon(Icons.refresh_rounded, size: 17),
+                  label: Text(strings.text('resetFilters')),
+                )
+              : null,
         ),
         const SizedBox(height: 10),
         AnimatedSwitcher(
@@ -428,12 +511,23 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(strings.text('emptySearch')),
+                        const SizedBox(height: 10),
+                        FilledButton.tonalIcon(
+                          onPressed: () {
+                            _searchController.clear();
+                            store.resetSearchFilters();
+                          },
+                          icon: const Icon(Icons.refresh_rounded, size: 18),
+                          label: Text(strings.text('resetFilters')),
+                        ),
                       ],
                     ),
                   ),
                 )
               : Column(
-                  key: ValueKey('list-${schemes.length}-${store.selectedCategory?.name ?? 'all'}'),
+                  key: ValueKey(
+                    'list-${schemes.length}-${store.selectedCategory?.name ?? 'all'}-${store.searchScope.name}-${store.selectedDepartment ?? 'all'}',
+                  ),
                   children: [
                     for (final scheme in schemes) ...[
                       SchemeCard(

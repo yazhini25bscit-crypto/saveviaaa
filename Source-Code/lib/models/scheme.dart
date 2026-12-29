@@ -14,6 +14,14 @@ enum BookmarkStage {
   submitted,
 }
 
+enum SearchScope {
+  all,
+  name,
+  category,
+  department,
+  keywords,
+}
+
 class SchemeDocument {
   final String id;
   final String label;

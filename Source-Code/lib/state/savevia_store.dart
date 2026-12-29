@@ -1,12 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import '../data/schemes_seed.dart';
+import '../l10n/app_strings.dart';
 import '../models/scheme.dart';
 
 class SaveviaStore extends ChangeNotifier {
   String _languageCode = 'en';
   ThemeMode _themeMode = ThemeMode.system;
   String _searchQuery = '';
+  SearchScope _searchScope = SearchScope.all;
   SchemeCategory? _selectedCategory;
+  String? _selectedDepartment;
   bool _isSignedIn = false;
   bool _isGuest = false;
   String _userName = 'Citizen';
@@ -74,7 +77,11 @@ class SaveviaStore extends ChangeNotifier {
   String get languageCode => _languageCode;
   ThemeMode get themeMode => _themeMode;
   String get searchQuery => _searchQuery;
+  SearchScope get searchScope => _searchScope;
   SchemeCategory? get selectedCategory => _selectedCategory;
+  String? get selectedDepartment => _selectedDepartment;
+  List<String> get departments =>
+      _schemes.map((s) => s.ministry).toSet().toList()..sort();
   bool get isSignedIn => _isSignedIn;
   bool get isGuest => _isGuest;
   String get userName => _userName;
@@ -156,8 +163,27 @@ class SaveviaStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setSearchScope(SearchScope scope) {
+    if (_searchScope == scope) return;
+    _searchScope = scope;
+    notifyListeners();
+  }
+
   void setCategory(SchemeCategory? category) {
     _selectedCategory = category;
+    notifyListeners();
+  }
+
+  void setDepartment(String? department) {
+    _selectedDepartment = department;
+    notifyListeners();
+  }
+
+  void resetSearchFilters() {
+    _searchQuery = '';
+    _searchScope = SearchScope.all;
+    _selectedCategory = null;
+    _selectedDepartment = null;
     notifyListeners();
   }
 
@@ -171,20 +197,46 @@ class SaveviaStore extends ChangeNotifier {
       if (_selectedCategory != null && scheme.category != _selectedCategory) {
         return false;
       }
+      if (_selectedDepartment != null && scheme.ministry != _selectedDepartment) {
+        return false;
+      }
       if (q.isEmpty) return true;
-      final blob = [
-        scheme.title,
-        scheme.shortCode,
-        scheme.ministry,
+
+      final nameText = '${scheme.title} ${scheme.shortCode}';
+      final categoryText = [
+        scheme.category.name,
+        const AppStrings('en').categoryLabel(scheme.category),
+        const AppStrings('ta').categoryLabel(scheme.category),
+        const AppStrings('hi').categoryLabel(scheme.category),
+      ].join(' ');
+      final departmentText = scheme.ministry;
+      final keywordText = [
         scheme.benefitHighlight,
         scheme.overview,
+        scheme.applicationMode,
         ...scheme.eligibility,
         ...scheme.documents.map((d) => '${d.label} ${d.hint} ${d.example}'),
         ...scheme.examples.map((e) => '${e.title} ${e.profile} ${e.outcome}'),
         ...scheme.nextSteps.map((s) => '${s.title} ${s.detail}'),
         ...scheme.tags,
-      ].join(' ').toLowerCase();
-      return q.split(RegExp(r'\s+')).every(blob.contains);
+      ].join(' ');
+
+      final String blob;
+      switch (_searchScope) {
+        case SearchScope.name:
+          blob = nameText;
+        case SearchScope.category:
+          blob = categoryText;
+        case SearchScope.department:
+          blob = departmentText;
+        case SearchScope.keywords:
+          blob = keywordText;
+        case SearchScope.all:
+          blob = '$nameText $categoryText $departmentText $keywordText';
+      }
+
+      final normalized = blob.toLowerCase();
+      return q.split(RegExp(r'\s+')).every(normalized.contains);
     }).toList();
   }
 

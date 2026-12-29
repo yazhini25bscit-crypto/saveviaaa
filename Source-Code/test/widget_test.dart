@@ -146,6 +146,37 @@ void main() {
     expect(store.unreadNotificationCount, 0);
   });
 
+  testWidgets('Home Search UI filters live by Name, Department, and Keywords scope chips', (
+    WidgetTester tester,
+  ) async {
+    final store = SaveviaStore();
+    await tester.pumpWidget(
+      SaveviaApp(
+        store: store,
+        showSplash: false,
+        showOnboarding: false,
+        showAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Department'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'National Health Authority');
+    await tester.pumpAndSettle();
+    expect(find.text('All Schemes (1/6)'), findsOneWidget);
+    expect(find.text('Ayushman Bharat — PM-JAY Health Assurance'), findsOneWidget);
+
+    await tester.tap(find.text('Reset filters'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('All Schemes (6/6)'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('All Schemes (6/6)'), findsOneWidget);
+  });
+
   testWidgets('Savevia renders blue/white/green UI, switches tabs, and translates EN/TA/HI', (
     WidgetTester tester,
   ) async {
@@ -176,6 +207,47 @@ void main() {
     await tester.tap(find.text('Bookmarks'));
     await tester.pumpAndSettle();
     expect(find.text('Gathering Docs (1)'), findsOneWidget);
+  });
+
+  test('SaveviaStore searches accurately by name, category, department, and keywords', () {
+    final store = SaveviaStore();
+
+    // 1. Search by Name
+    store.setSearchScope(SearchScope.name);
+    store.setSearchQuery('Sukanya');
+    expect(store.filteredSchemes.length, 1);
+    expect(store.filteredSchemes.first.id, 'sukanya-girl-education-savings');
+
+    // 2. Search by Category (English & Tamil text)
+    store.setSearchScope(SearchScope.category);
+    store.setSearchQuery('Healthcare');
+    expect(store.filteredSchemes.length, 1);
+    expect(store.filteredSchemes.first.id, 'ayushman-health-cover');
+
+    store.setSearchQuery('வேளாண்மை');
+    expect(store.filteredSchemes.length, 1);
+    expect(store.filteredSchemes.first.id, 'pm-kisan-income-support');
+
+    // 3. Search by Department
+    store.setSearchScope(SearchScope.department);
+    store.setSearchQuery('National Health Authority');
+    expect(store.filteredSchemes.length, 1);
+    expect(store.filteredSchemes.first.id, 'ayushman-health-cover');
+
+    // 4. Search by Keywords
+    store.setSearchScope(SearchScope.keywords);
+    store.setSearchQuery('upi');
+    expect(store.filteredSchemes.length, 1);
+    expect(store.filteredSchemes.first.id, 'pm-svanidhi-vendor-credit');
+
+    // 5. Department dropdown filter + reset
+    store.resetSearchFilters();
+    store.setDepartment('Ministry of Agriculture & Farmers Welfare');
+    expect(store.filteredSchemes.length, 1);
+    expect(store.filteredSchemes.first.id, 'pm-kisan-income-support');
+
+    store.resetSearchFilters();
+    expect(store.filteredSchemes.length, store.schemes.length);
   });
 
   test('SaveviaStore search, bookmarking, and checklist readiness work cleanly', () {

@@ -94,6 +94,13 @@ class AppStrings {
       'markAllRead': 'Mark all read',
       'noNotifications': 'You are all caught up!',
       'welcomeUser': 'Welcome',
+      'scope_all': 'All',
+      'scope_name': 'Name',
+      'scope_category': 'Category',
+      'scope_department': 'Department',
+      'scope_keywords': 'Keywords',
+      'searchByLabel': 'Search by',
+      'resetFilters': 'Reset filters',
     },
     'ta': {
       'appTitle': 'சேவியா (Savevia)',
@@ -177,6 +184,13 @@ class AppStrings {
       'markAllRead': 'அனைத்தும் படித்ததாக குறி',
       'noNotifications': 'புதிய அறிவிப்புகள் இல்லை!',
       'welcomeUser': 'வணக்கம்',
+      'scope_all': 'அனைத்தும்',
+      'scope_name': 'பெயர்',
+      'scope_category': 'பிரிவு',
+      'scope_department': 'துறை',
+      'scope_keywords': 'முக்கியச் சொற்கள்',
+      'searchByLabel': 'தேடல் வகை',
+      'resetFilters': 'வடிகட்டிகளை நீக்கு',
     },
     'hi': {
       'appTitle': 'सेवविया (Savevia)',
@@ -260,6 +274,13 @@ class AppStrings {
       'markAllRead': 'सभी पढ़ा हुआ चिह्नित करें',
       'noNotifications': 'कोई नई सूचना नहीं है!',
       'welcomeUser': 'स्वागत है',
+      'scope_all': 'सभी',
+      'scope_name': 'नाम',
+      'scope_category': 'श्रेणी',
+      'scope_department': 'विभाग',
+      'scope_keywords': 'मुख्य शब्द',
+      'searchByLabel': 'खोज का आधार',
+      'resetFilters': 'फ़िल्टर रीसेट करें',
     },
   };
 
@@ -270,4 +291,6 @@ class AppStrings {
   String categoryLabel(SchemeCategory category) => text('cat_${category.name}');
 
   String stageLabelFor(BookmarkStage stage) => text('stage_${stage.name}');
+
+  String searchScopeLabel(SearchScope scope) => text('scope_${scope.name}');
 }
