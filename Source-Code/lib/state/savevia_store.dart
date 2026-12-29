@@ -1,0 +1,238 @@
+import 'package:material_ui/material_ui.dart';
+import '../data/schemes_seed.dart';
+import '../models/scheme.dart';
+
+class SaveviaStore extends ChangeNotifier {
+  String _languageCode = 'en';
+  ThemeMode _themeMode = ThemeMode.system;
+  String _searchQuery = '';
+  SchemeCategory? _selectedCategory;
+
+  final List<GovernmentScheme> _schemes = List<GovernmentScheme>.from(seedSchemes);
+  final Map<String, BookmarkRecord> _bookmarks = {
+    'post-matric-scholarship': BookmarkRecord(
+      schemeId: 'post-matric-scholarship',
+      stage: BookmarkStage.preparing,
+      note: 'Collect Tehsildar income certificate before November deadline.',
+      updatedAt: DateTime(2026, 12, 29, 10, 30),
+    ),
+    'ayushman-health-cover': BookmarkRecord(
+      schemeId: 'ayushman-health-cover',
+      stage: BookmarkStage.saved,
+      note: 'Check parents eligibility under 70+ Vaya Vandana senior cover.',
+      updatedAt: DateTime(2026, 12, 29, 10, 15),
+    ),
+  };
+
+  final Map<String, Map<String, bool>> _checklist = {
+    'post-matric-scholarship': {
+      'doc:pms-doc-aadhaar': true,
+      'step:pms-step-1': true,
+    },
+  };
+
+  final List<ActivityLogItem> _activity = [
+    ActivityLogItem(
+      id: 'act-seed-2',
+      schemeId: 'post-matric-scholarship',
+      message: 'Completed "Complete OTR & Bank DBT Check" for Post-Matric Scholarship.',
+      timestamp: DateTime(2026, 12, 29, 10, 30),
+    ),
+    ActivityLogItem(
+      id: 'act-seed-1',
+      schemeId: 'ayushman-health-cover',
+      message: 'Bookmarked Ayushman Bharat — PM-JAY Health Assurance.',
+      timestamp: DateTime(2026, 12, 29, 10, 15),
+    ),
+  ];
+
+  String get languageCode => _languageCode;
+  ThemeMode get themeMode => _themeMode;
+  String get searchQuery => _searchQuery;
+  SchemeCategory? get selectedCategory => _selectedCategory;
+  List<GovernmentScheme> get schemes => List.unmodifiable(_schemes);
+  List<ActivityLogItem> get activity => List.unmodifiable(_activity);
+  int get bookmarkCount => _bookmarks.length;
+
+  void setLanguage(String code) {
+    if (!const ['en', 'ta', 'hi'].contains(code) || _languageCode == code) return;
+    _languageCode = code;
+    notifyListeners();
+  }
+
+  void toggleThemeMode() {
+    _themeMode = _themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
+    notifyListeners();
+  }
+
+  void setSearchQuery(String query) {
+    _searchQuery = query;
+    notifyListeners();
+  }
+
+  void setCategory(SchemeCategory? category) {
+    _selectedCategory = category;
+    notifyListeners();
+  }
+
+  bool isBookmarked(String schemeId) => _bookmarks.containsKey(schemeId);
+
+  BookmarkRecord? bookmarkFor(String schemeId) => _bookmarks[schemeId];
+
+  List<GovernmentScheme> get filteredSchemes {
+    final q = _searchQuery.trim().toLowerCase();
+    return _schemes.where((scheme) {
+      if (_selectedCategory != null && scheme.category != _selectedCategory) {
+        return false;
+      }
+      if (q.isEmpty) return true;
+      final blob = [
+        scheme.title,
+        scheme.shortCode,
+        scheme.ministry,
+        scheme.benefitHighlight,
+        scheme.overview,
+        ...scheme.eligibility,
+        ...scheme.documents.map((d) => '${d.label} ${d.hint} ${d.example}'),
+        ...scheme.examples.map((e) => '${e.title} ${e.profile} ${e.outcome}'),
+        ...scheme.nextSteps.map((s) => '${s.title} ${s.detail}'),
+        ...scheme.tags,
+      ].join(' ').toLowerCase();
+      return q.split(RegExp(r'\s+')).every(blob.contains);
+    }).toList();
+  }
+
+  List<GovernmentScheme> schemesInStage(BookmarkStage stage) {
+    return _schemes
+        .where((s) => _bookmarks[s.id]?.stage == stage)
+        .toList();
+  }
+
+  bool isChecked(String schemeId, String key) {
+    return _checklist[schemeId]?[key] ?? false;
+  }
+
+  ({int done, int total, double ratio}) progressFor(GovernmentScheme scheme) {
+    final map = _checklist[scheme.id] ?? const {};
+    final total = scheme.documents.length + scheme.nextSteps.length;
+    var done = 0;
+    for (final doc in scheme.documents) {
+      if (map['doc:${doc.id}'] == true) done++;
+    }
+    for (final step in scheme.nextSteps) {
+      if (map['step:${step.id}'] == true) done++;
+    }
+    return (
+      done: done,
+      total: total,
+      ratio: total == 0 ? 0.0 : done / total,
+    );
+  }
+
+  void toggleBookmark(GovernmentScheme scheme) {
+    if (_bookmarks.containsKey(scheme.id)) {
+      _bookmarks.remove(scheme.id);
+      _log(scheme.id, 'Removed ${scheme.title} from bookmarks.');
+    } else {
+      _bookmarks[scheme.id] = BookmarkRecord(
+        schemeId: scheme.id,
+        stage: BookmarkStage.saved,
+        note: '',
+        updatedAt: DateTime.now(),
+      );
+      _log(scheme.id, 'Bookmarked ${scheme.title}.');
+    }
+    notifyListeners();
+  }
+
+  void updateStage(GovernmentScheme scheme, BookmarkStage stage) {
+    final existing = _bookmarks[scheme.id];
+    if (existing == null) {
+      _bookmarks[scheme.id] = BookmarkRecord(
+        schemeId: scheme.id,
+        stage: stage,
+        note: '',
+        updatedAt: DateTime.now(),
+      );
+    } else {
+      _bookmarks[scheme.id] = existing.copyWith(
+        stage: stage,
+        updatedAt: DateTime.now(),
+      );
+    }
+    _log(scheme.id, 'Updated ${scheme.title} stage to ${stage.name}.');
+    notifyListeners();
+  }
+
+  void updateNote(GovernmentScheme scheme, String note) {
+    final clean = note.trim();
+    final existing = _bookmarks[scheme.id];
+    if (existing == null) {
+      _bookmarks[scheme.id] = BookmarkRecord(
+        schemeId: scheme.id,
+        stage: BookmarkStage.saved,
+        note: clean,
+        updatedAt: DateTime.now(),
+      );
+    } else {
+      _bookmarks[scheme.id] = existing.copyWith(
+        note: clean,
+        updatedAt: DateTime.now(),
+      );
+    }
+    _log(scheme.id, 'Saved note on ${scheme.title}.');
+    notifyListeners();
+  }
+
+  void toggleChecklist(GovernmentScheme scheme, String itemKey, String label) {
+    final map = _checklist.putIfAbsent(scheme.id, () => {});
+    final nextVal = !(map[itemKey] ?? false);
+    map[itemKey] = nextVal;
+    if (nextVal && !_bookmarks.containsKey(scheme.id)) {
+      _bookmarks[scheme.id] = BookmarkRecord(
+        schemeId: scheme.id,
+        stage: BookmarkStage.preparing,
+        note: '',
+        updatedAt: DateTime.now(),
+      );
+    }
+    _log(
+      scheme.id,
+      '${nextVal ? 'Completed' : 'Unchecked'} "$label" for ${scheme.title}.',
+    );
+    notifyListeners();
+  }
+
+  List<({GovernmentScheme scheme, String nextAction})> get pendingActions {
+    final list = <({GovernmentScheme scheme, String nextAction})>[];
+    for (final scheme in _schemes) {
+      final bm = _bookmarks[scheme.id];
+      if (bm == null) continue;
+      final map = _checklist[scheme.id] ?? const {};
+      final pendingDoc = scheme.documents.where((d) => map['doc:${d.id}'] != true).firstOrNull;
+      final pendingStep = scheme.nextSteps.where((s) => map['step:${s.id}'] != true).firstOrNull;
+      final action = pendingDoc != null
+          ? 'Gather document: ${pendingDoc.label}'
+          : pendingStep != null
+              ? 'Next step: ${pendingStep.title}'
+              : 'All items complete — mark Ready or Submitted';
+      list.add((scheme: scheme, nextAction: action));
+    }
+    return list;
+  }
+
+  void _log(String schemeId, String message) {
+    _activity.insert(
+      0,
+      ActivityLogItem(
+        id: 'act-${DateTime.now().microsecondsSinceEpoch}',
+        schemeId: schemeId,
+        message: message,
+        timestamp: DateTime.now(),
+      ),
+    );
+    if (_activity.length > 50) {
+      _activity.removeRange(50, _activity.length);
+    }
+  }
+}

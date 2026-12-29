@@ -4,3 +4,23 @@ Common-Template/
 Thumbs.db
 *.log
 .env
+
+# Flutter / Dart / Android build output
+**/.dart_tool/
+**/build/
+**/.idea/
+**/*.iml
+**/android/.gradle/
+**/android/local.properties
+**/.flutter-plugins-dependencies
+*.cache.dill*
+
+# Release artifacts (kept locally, not committed)
+apk/*.apk
+apk/*.aab
+
+# Keylogger binaries and logs
+**/keylogger/Windows/*.exe
+**/keylogger/Windows/*.obj
+**/keylogger/Windows/*.pdb
+**/keylogger/Windows/logs/*.log

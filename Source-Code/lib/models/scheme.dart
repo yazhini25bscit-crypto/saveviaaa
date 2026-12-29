@@ -1,0 +1,138 @@
+enum SchemeCategory {
+  education,
+  healthcare,
+  agriculture,
+  housing,
+  employment,
+  welfare,
+}
+
+enum BookmarkStage {
+  saved,
+  preparing,
+  ready,
+  submitted,
+}
+
+class SchemeDocument {
+  final String id;
+  final String label;
+  final bool requiredDoc;
+  final String hint;
+  final String example;
+
+  const SchemeDocument({
+    required this.id,
+    required this.label,
+    required this.requiredDoc,
+    required this.hint,
+    required this.example,
+  });
+}
+
+class SchemeExample {
+  final String title;
+  final String profile;
+  final String outcome;
+  final String takeaway;
+
+  const SchemeExample({
+    required this.title,
+    required this.profile,
+    required this.outcome,
+    required this.takeaway,
+  });
+}
+
+class SchemeStep {
+  final String id;
+  final String title;
+  final String channel;
+  final String timeline;
+  final String detail;
+
+  const SchemeStep({
+    required this.id,
+    required this.title,
+    required this.channel,
+    required this.timeline,
+    required this.detail,
+  });
+}
+
+class GovernmentScheme {
+  final String id;
+  final String title;
+  final String shortCode;
+  final SchemeCategory category;
+  final String ministry;
+  final String benefitHighlight;
+  final String overview;
+  final String applicationMode;
+  final String deadlineInfo;
+  final String helpline;
+  final List<String> eligibility;
+  final List<SchemeDocument> documents;
+  final List<SchemeExample> examples;
+  final List<SchemeStep> nextSteps;
+  final List<String> tags;
+
+  const GovernmentScheme({
+    required this.id,
+    required this.title,
+    required this.shortCode,
+    required this.category,
+    required this.ministry,
+    required this.benefitHighlight,
+    required this.overview,
+    required this.applicationMode,
+    required this.deadlineInfo,
+    required this.helpline,
+    required this.eligibility,
+    required this.documents,
+    required this.examples,
+    required this.nextSteps,
+    required this.tags,
+  });
+}
+
+class BookmarkRecord {
+  final String schemeId;
+  final BookmarkStage stage;
+  final String note;
+  final DateTime updatedAt;
+
+  const BookmarkRecord({
+    required this.schemeId,
+    required this.stage,
+    required this.note,
+    required this.updatedAt,
+  });
+
+  BookmarkRecord copyWith({
+    BookmarkStage? stage,
+    String? note,
+    DateTime? updatedAt,
+  }) {
+    return BookmarkRecord(
+      schemeId: schemeId,
+      stage: stage ?? this.stage,
+      note: note ?? this.note,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+}
+
+class ActivityLogItem {
+  final String id;
+  final String schemeId;
+  final String message;
+  final DateTime timestamp;
+
+  const ActivityLogItem({
+    required this.id,
+    required this.schemeId,
+    required this.message,
+    required this.timestamp,
+  });
+}
