@@ -1,9 +1,16 @@
+import 'dart:async';
+import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import '../data/schemes_seed.dart';
 import '../l10n/app_strings.dart';
 import '../models/scheme.dart';
+import 'savevia_storage.dart';
 
 class SaveviaStore extends ChangeNotifier {
+  final SaveviaStorage? storage;
+
+  SaveviaStore({this.storage});
+
   String _languageCode = 'en';
   ThemeMode _themeMode = ThemeMode.system;
   String _searchQuery = '';
@@ -73,6 +80,90 @@ class SaveviaStore extends ChangeNotifier {
       read: true,
     ),
   ];
+
+  Future<void> loadFromStorage() async {
+    final activeStorage = storage;
+    if (activeStorage == null) return;
+    final raw = await activeStorage.readState();
+    if (raw == null || raw.trim().isEmpty) {
+      await activeStorage.writeState(serializeState());
+      return;
+    }
+
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      final lang = decoded['languageCode'] as String?;
+      if (lang != null && const ['en', 'ta', 'hi'].contains(lang)) {
+        _languageCode = lang;
+      }
+
+      final themeName = decoded['themeMode'] as String?;
+      if (themeName != null) {
+        _themeMode = ThemeMode.values.firstWhere(
+          (m) => m.name == themeName,
+          orElse: () => ThemeMode.system,
+        );
+      }
+
+      final rawBookmarks = decoded['bookmarks'];
+      if (rawBookmarks is Map<String, dynamic>) {
+        _bookmarks.clear();
+        for (final entry in rawBookmarks.entries) {
+          if (entry.value is Map<String, dynamic>) {
+            final record = BookmarkRecord.fromJson(entry.value as Map<String, dynamic>);
+            if (record.schemeId.isNotEmpty) {
+              _bookmarks[entry.key] = record;
+            }
+          }
+        }
+      }
+
+      final rawChecklist = decoded['checklist'];
+      if (rawChecklist is Map<String, dynamic>) {
+        _checklist.clear();
+        for (final entry in rawChecklist.entries) {
+          if (entry.value is Map<String, dynamic>) {
+            _checklist[entry.key] = (entry.value as Map<String, dynamic>).map(
+              (k, v) => MapEntry(k, v == true),
+            );
+          }
+        }
+      }
+
+      final rawActivity = decoded['activity'];
+      if (rawActivity is List) {
+        _activity
+          ..clear()
+          ..addAll(
+            rawActivity
+                .whereType<Map<String, dynamic>>()
+                .map(ActivityLogItem.fromJson),
+          );
+      }
+
+      notifyListeners();
+    } catch (_) {
+      // Preserve defaults if persisted JSON is malformed
+    }
+  }
+
+  String serializeState() {
+    return jsonEncode({
+      'version': 1,
+      'languageCode': _languageCode,
+      'themeMode': _themeMode.name,
+      'bookmarks': _bookmarks.map((k, v) => MapEntry(k, v.toJson())),
+      'checklist': _checklist,
+      'activity': _activity.map((a) => a.toJson()).toList(),
+    });
+  }
+
+  void _persist() {
+    final activeStorage = storage;
+    if (activeStorage != null) {
+      unawaited(activeStorage.writeState(serializeState()));
+    }
+  }
 
   String get languageCode => _languageCode;
   ThemeMode get themeMode => _themeMode;
@@ -150,11 +241,13 @@ class SaveviaStore extends ChangeNotifier {
   void setLanguage(String code) {
     if (!const ['en', 'ta', 'hi'].contains(code) || _languageCode == code) return;
     _languageCode = code;
+    _persist();
     notifyListeners();
   }
 
   void toggleThemeMode() {
     _themeMode = _themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
+    _persist();
     notifyListeners();
   }
 
@@ -267,20 +360,44 @@ class SaveviaStore extends ChangeNotifier {
     );
   }
 
+  void addBookmark(
+    GovernmentScheme scheme, {
+    BookmarkStage stage = BookmarkStage.saved,
+  }) {
+    if (_bookmarks.containsKey(scheme.id)) return;
+    _bookmarks[scheme.id] = BookmarkRecord(
+      schemeId: scheme.id,
+      stage: stage,
+      note: '',
+      updatedAt: DateTime.now(),
+    );
+    _log(scheme.id, 'Bookmarked ${scheme.title}.');
+    _persist();
+    notifyListeners();
+  }
+
+  BookmarkRecord? removeBookmark(GovernmentScheme scheme) {
+    final removed = _bookmarks.remove(scheme.id);
+    if (removed == null) return null;
+    _log(scheme.id, 'Removed ${scheme.title} from bookmarks.');
+    _persist();
+    notifyListeners();
+    return removed;
+  }
+
+  void restoreBookmark(GovernmentScheme scheme, BookmarkRecord record) {
+    _bookmarks[scheme.id] = record.copyWith(updatedAt: DateTime.now());
+    _log(scheme.id, 'Restored bookmark for ${scheme.title}.');
+    _persist();
+    notifyListeners();
+  }
+
   void toggleBookmark(GovernmentScheme scheme) {
     if (_bookmarks.containsKey(scheme.id)) {
-      _bookmarks.remove(scheme.id);
-      _log(scheme.id, 'Removed ${scheme.title} from bookmarks.');
+      removeBookmark(scheme);
     } else {
-      _bookmarks[scheme.id] = BookmarkRecord(
-        schemeId: scheme.id,
-        stage: BookmarkStage.saved,
-        note: '',
-        updatedAt: DateTime.now(),
-      );
-      _log(scheme.id, 'Bookmarked ${scheme.title}.');
+      addBookmark(scheme);
     }
-    notifyListeners();
   }
 
   void updateStage(GovernmentScheme scheme, BookmarkStage stage) {
@@ -299,6 +416,7 @@ class SaveviaStore extends ChangeNotifier {
       );
     }
     _log(scheme.id, 'Updated ${scheme.title} stage to ${stage.name}.');
+    _persist();
     notifyListeners();
   }
 
@@ -319,6 +437,7 @@ class SaveviaStore extends ChangeNotifier {
       );
     }
     _log(scheme.id, 'Saved note on ${scheme.title}.');
+    _persist();
     notifyListeners();
   }
 
@@ -338,6 +457,7 @@ class SaveviaStore extends ChangeNotifier {
       scheme.id,
       '${nextVal ? 'Completed' : 'Unchecked'} "$label" for ${scheme.title}.',
     );
+    _persist();
     notifyListeners();
   }
 

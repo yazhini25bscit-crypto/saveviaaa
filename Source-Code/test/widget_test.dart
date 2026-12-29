@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:savevia/app.dart';
 import 'package:savevia/models/scheme.dart';
 import 'package:savevia/screens/auth_screens.dart';
+import 'package:savevia/state/savevia_storage.dart';
 import 'package:savevia/state/savevia_store.dart';
 
 void main() {
@@ -252,6 +254,61 @@ void main() {
     await tester.tap(find.byTooltip('Bookmark').first);
     await tester.pumpAndSettle();
     expect(store.isBookmarked('pm-kisan-income-support'), isTrue);
+  });
+
+  testWidgets('Bookmarks screen supports Remove Bookmark with Undo snackbar', (
+    WidgetTester tester,
+  ) async {
+    final storage = MemorySaveviaStorage();
+    final store = SaveviaStore(storage: storage);
+    await store.loadFromStorage();
+
+    await tester.pumpWidget(
+      SaveviaApp(
+        store: store,
+        showSplash: false,
+        showOnboarding: false,
+        showAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Bookmarks'));
+    await tester.pumpAndSettle();
+    expect(find.text('Gathering Docs (1)'), findsOneWidget);
+    expect(find.text('Remove'), findsAtLeastNWidgets(1));
+
+    await tester.tap(find.text('Remove').first);
+    await tester.pumpAndSettle();
+    expect(store.bookmarkCount, 1);
+    expect(find.text('Undo'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(store.bookmarkCount, 2);
+  });
+
+  test('Bookmarks and checklist changes persist across restarts with SharedPreferencesStorage', () async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = SharedPreferencesStorage();
+
+    final firstRun = SaveviaStore(storage: storage);
+    await firstRun.loadFromStorage();
+    final kisan = firstRun.schemes.firstWhere((s) => s.id == 'pm-kisan-income-support');
+    final ayushman = firstRun.schemes.firstWhere((s) => s.id == 'ayushman-health-cover');
+
+    firstRun.addBookmark(kisan, stage: BookmarkStage.ready);
+    firstRun.updateNote(kisan, 'Upload Patta extract at CSC');
+    firstRun.removeBookmark(ayushman);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    final secondRun = SaveviaStore(storage: storage);
+    await secondRun.loadFromStorage();
+
+    expect(secondRun.isBookmarked('pm-kisan-income-support'), isTrue);
+    expect(secondRun.bookmarkFor('pm-kisan-income-support')?.stage, BookmarkStage.ready);
+    expect(secondRun.bookmarkFor('pm-kisan-income-support')?.note, 'Upload Patta extract at CSC');
+    expect(secondRun.isBookmarked('ayushman-health-cover'), isFalse);
   });
 
   testWidgets('Savevia renders blue/white/green UI, switches tabs, and translates EN/TA/HI', (

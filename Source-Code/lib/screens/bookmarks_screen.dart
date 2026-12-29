@@ -141,22 +141,51 @@ class _BookmarkStageTile extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton.tonalIcon(
-                onPressed: () {
-                  Navigator.of(context).push(
-                    buildSmoothRoute(
-                      SchemeDetailScreen(
-                        scheme: scheme,
-                        store: store,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton.icon(
+                  onPressed: () {
+                    final removed = store.removeBookmark(scheme);
+                    if (removed == null) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('${scheme.title}: ${strings.text('bookmarkRemoved')}'),
+                        action: SnackBarAction(
+                          label: strings.text('undo'),
+                          onPressed: () => store.restoreBookmark(scheme, removed),
+                        ),
                       ),
+                    );
+                  },
+                  icon: Icon(
+                    Icons.bookmark_remove_rounded,
+                    size: 18,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                  label: Text(
+                    strings.text('removeBookmark'),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
                     ),
-                  );
-                },
-                icon: const Icon(Icons.arrow_forward_rounded, size: 17),
-                label: Text(strings.text('openGuide')),
-              ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FilledButton.tonalIcon(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      buildSmoothRoute(
+                        SchemeDetailScreen(
+                          scheme: scheme,
+                          store: store,
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.arrow_forward_rounded, size: 17),
+                  label: Text(strings.text('openGuide')),
+                ),
+              ],
             ),
           ],
         ),

@@ -147,6 +147,28 @@ class BookmarkRecord {
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'schemeId': schemeId,
+        'stage': stage.name,
+        'note': note,
+        'updatedAt': updatedAt.toIso8601String(),
+      };
+
+  factory BookmarkRecord.fromJson(Map<String, dynamic> json) {
+    final stageName = json['stage'] as String? ?? 'saved';
+    final stage = BookmarkStage.values.firstWhere(
+      (s) => s.name == stageName,
+      orElse: () => BookmarkStage.saved,
+    );
+    return BookmarkRecord(
+      schemeId: json['schemeId'] as String? ?? '',
+      stage: stage,
+      note: json['note'] as String? ?? '',
+      updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? '') ??
+          DateTime.now(),
+    );
+  }
 }
 
 class ActivityLogItem {
@@ -161,4 +183,21 @@ class ActivityLogItem {
     required this.message,
     required this.timestamp,
   });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'schemeId': schemeId,
+        'message': message,
+        'timestamp': timestamp.toIso8601String(),
+      };
+
+  factory ActivityLogItem.fromJson(Map<String, dynamic> json) {
+    return ActivityLogItem(
+      id: json['id'] as String? ?? '',
+      schemeId: json['schemeId'] as String? ?? '',
+      message: json['message'] as String? ?? '',
+      timestamp: DateTime.tryParse(json['timestamp'] as String? ?? '') ??
+          DateTime.now(),
+    );
+  }
 }

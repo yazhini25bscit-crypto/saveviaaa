@@ -107,6 +107,9 @@ class AppStrings {
       'verificationDate': 'Last Verified',
       'copyLink': 'Copy link',
       'linkCopied': 'Official link copied',
+      'removeBookmark': 'Remove',
+      'bookmarkRemoved': 'Removed from bookmarks',
+      'undo': 'Undo',
     },
     'ta': {
       'appTitle': 'சேவியா (Savevia)',
@@ -203,6 +206,9 @@ class AppStrings {
       'verificationDate': 'சரிபார்க்கப்பட்ட தேதி',
       'copyLink': 'இணைப்பை நகலெடு',
       'linkCopied': 'அதிகாரப்பூர்வ இணைப்பு நகலெடுக்கப்பட்டது',
+      'removeBookmark': 'நீக்கு',
+      'bookmarkRemoved': 'புக்மார்க்கிலிருந்து நீக்கப்பட்டது',
+      'undo': 'செயல்தவிர்',
     },
     'hi': {
       'appTitle': 'सेवविया (Savevia)',
@@ -299,6 +305,9 @@ class AppStrings {
       'verificationDate': 'सत्यापन तिथि',
       'copyLink': 'लिंक कॉपी करें',
       'linkCopied': 'आधिकारिक लिंक कॉपी किया गया',
+      'removeBookmark': 'हटाएं',
+      'bookmarkRemoved': 'बुकमार्क से हटाया गया',
+      'undo': 'पूर्ववत करें',
     },
   };
 
