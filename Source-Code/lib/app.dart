@@ -5,12 +5,20 @@ import 'screens/activity_screen.dart';
 import 'screens/bookmarks_screen.dart';
 import 'screens/directory_screen.dart';
 import 'screens/examples_screen.dart';
+import 'screens/splash_screen.dart';
 import 'state/savevia_store.dart';
 
 class SaveviaApp extends StatefulWidget {
   final SaveviaStore? store;
+  final bool showSplash;
+  final Duration splashDuration;
 
-  const SaveviaApp({super.key, this.store});
+  const SaveviaApp({
+    super.key,
+    this.store,
+    this.showSplash = true,
+    this.splashDuration = const Duration(milliseconds: 1800),
+  });
 
   @override
   State<SaveviaApp> createState() => _SaveviaAppState();
@@ -18,12 +26,14 @@ class SaveviaApp extends StatefulWidget {
 
 class _SaveviaAppState extends State<SaveviaApp> {
   late final SaveviaStore _store;
+  late bool _showingSplash;
   int _selectedIndex = 0;
 
   @override
   void initState() {
     super.initState();
     _store = widget.store ?? SaveviaStore();
+    _showingSplash = widget.showSplash;
   }
 
   @override
@@ -69,8 +79,17 @@ class _SaveviaAppState extends State<SaveviaApp> {
             Locale('hi'),
           ],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          home: Scaffold(
-            appBar: AppBar(
+          home: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 350),
+            child: _showingSplash
+                ? SplashScreen(
+                    key: const ValueKey('savevia-splash'),
+                    displayDuration: widget.splashDuration,
+                    onFinished: () => setState(() => _showingSplash = false),
+                  )
+                : Scaffold(
+                    key: const ValueKey('savevia-home'),
+                    appBar: AppBar(
               title: Row(
                 children: [
                   Container(
@@ -184,6 +203,7 @@ class _SaveviaAppState extends State<SaveviaApp> {
                 ),
               ],
             ),
+          ),
           ),
         );
       },

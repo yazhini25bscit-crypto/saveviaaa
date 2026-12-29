@@ -4,11 +4,30 @@ import 'package:savevia/models/scheme.dart';
 import 'package:savevia/state/savevia_store.dart';
 
 void main() {
+  testWidgets('Savevia animated splash displays logo and tagline then transitions home', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const SaveviaApp(
+        splashDuration: Duration(milliseconds: 500),
+      ),
+    );
+
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('Savevia'), findsOneWidget);
+    expect(find.text('Government schemes made simple'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Post-Matric Scholarship for Higher Studies'), findsOneWidget);
+  });
+
   testWidgets('Savevia renders blue/white/green UI, switches tabs, and translates EN/TA/HI', (
     WidgetTester tester,
   ) async {
     final store = SaveviaStore();
-    await tester.pumpWidget(SaveviaApp(store: store));
+    await tester.pumpWidget(SaveviaApp(store: store, showSplash: false));
     await tester.pumpAndSettle();
 
     expect(find.text('Savevia'), findsAtLeastNWidgets(1));
