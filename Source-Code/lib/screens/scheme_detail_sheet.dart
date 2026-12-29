@@ -349,11 +349,23 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
               const SizedBox(height: 12),
 
               // Required Documents Checklist
-              Text(
-                strings.text('requirements'),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    strings.text('requirements'),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    '${widget.store.docProgressFor(scheme).done}/${widget.store.docProgressFor(scheme).total} ${strings.text('completedStatus')}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AppPalette.civicGreen,
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 6),
               for (final doc in scheme.documents)
@@ -361,6 +373,9 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
                   checked: widget.store.isChecked(scheme.id, 'doc:${doc.id}'),
                   title: doc.label,
                   subtitle: '${doc.hint}\n${doc.example}',
+                  statusLabel: widget.store.isChecked(scheme.id, 'doc:${doc.id}')
+                      ? strings.text('completedStatus')
+                      : strings.text('pendingStatus'),
                   onChanged: (_) => widget.store.toggleChecklist(
                     scheme,
                     'doc:${doc.id}',
@@ -386,6 +401,12 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
                   title: 'Step ${i + 1}: ${scheme.nextSteps[i].title}',
                   subtitle:
                       '${scheme.nextSteps[i].detail}\n${scheme.nextSteps[i].channel} • ${scheme.nextSteps[i].timeline}',
+                  statusLabel: widget.store.isChecked(
+                    scheme.id,
+                    'step:${scheme.nextSteps[i].id}',
+                  )
+                      ? strings.text('completedStatus')
+                      : strings.text('pendingStatus'),
                   onChanged: (_) => widget.store.toggleChecklist(
                     scheme,
                     'step:${scheme.nextSteps[i].id}',
@@ -534,12 +555,14 @@ class _ChecklistTile extends StatelessWidget {
   final bool checked;
   final String title;
   final String subtitle;
+  final String statusLabel;
   final ValueChanged<bool?> onChanged;
 
   const _ChecklistTile({
     required this.checked,
     required this.title,
     required this.subtitle,
+    required this.statusLabel,
     required this.onChanged,
   });
 
@@ -568,9 +591,25 @@ class _ChecklistTile extends StatelessWidget {
           activeColor: AppPalette.civicGreen,
           value: checked,
           onChanged: onChanged,
-          title: Text(
-            title,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+          title: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+              Text(
+                statusLabel,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: checked
+                      ? AppPalette.civicGreen
+                      : theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
           ),
           subtitle: Text(subtitle),
           isThreeLine: true,

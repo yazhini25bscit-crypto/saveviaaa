@@ -16,19 +16,234 @@ class ActivityScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final saved = store.savedSchemes;
+    final overallDocs = store.overallDocumentProgress;
     final pending = store.pendingActions;
     final history = store.activity;
+    final theme = Theme.of(context);
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        // Interactive Document Checklist Progress Header
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: AppGradients.heroBanner,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.checklist_rounded,
+                    color: AppPalette.crispWhite,
+                    size: 24,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      strings.text('documentChecklistTitle'),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: AppPalette.crispWhite,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppPalette.crispWhite.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      '${overallDocs.done}/${overallDocs.total}',
+                      style: const TextStyle(
+                        color: AppPalette.crispWhite,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0, end: overallDocs.ratio),
+                duration: const Duration(milliseconds: 300),
+                builder: (context, val, _) => ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: LinearProgressIndicator(
+                    value: val,
+                    minHeight: 8,
+                    color: AppPalette.crispWhite,
+                    backgroundColor: AppPalette.crispWhite.withValues(alpha: 0.25),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.cloud_done_rounded,
+                    size: 15,
+                    color: AppPalette.crispWhite,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    strings.text('autoSavedProgress'),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppPalette.crispWhite.withValues(alpha: 0.92),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+
+        if (saved.isEmpty)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Text(strings.text('emptyBookmarks')),
+            ),
+          )
+        else
+          for (final scheme in saved) ...[
+            Builder(
+              builder: (context) {
+                final docProgress = store.docProgressFor(scheme);
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              AppIcons.forCategory(scheme.category),
+                              color: AppPalette.primaryBlue,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                scheme.title,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: docProgress.allCompleted
+                                    ? AppPalette.mintTint
+                                    : AppPalette.skyTint,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                docProgress.allCompleted
+                                    ? strings.text('completedStatus')
+                                    : '${docProgress.done}/${docProgress.total}',
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: docProgress.allCompleted
+                                      ? AppPalette.civicGreen
+                                      : AppPalette.primaryBlue,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        for (final doc in scheme.documents)
+                          Material(
+                            color: Colors.transparent,
+                            child: CheckboxListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              activeColor: AppPalette.civicGreen,
+                              value: store.isChecked(scheme.id, 'doc:${doc.id}'),
+                              onChanged: (_) => store.toggleChecklist(
+                                scheme,
+                                'doc:${doc.id}',
+                                doc.label,
+                              ),
+                              title: Text(
+                                doc.label,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  decoration: store.isChecked(scheme.id, 'doc:${doc.id}')
+                                      ? TextDecoration.lineThrough
+                                      : null,
+                                ),
+                              ),
+                              subtitle: Text(doc.example),
+                              secondary: Text(
+                                store.isChecked(scheme.id, 'doc:${doc.id}')
+                                    ? strings.text('completedStatus')
+                                    : strings.text('pendingStatus'),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: store.isChecked(scheme.id, 'doc:${doc.id}')
+                                      ? AppPalette.civicGreen
+                                      : theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ),
+                        if (docProgress.allCompleted)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.verified_rounded,
+                                  size: 16,
+                                  color: AppPalette.civicGreen,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  strings.text('allDocsCompleted'),
+                                  style: const TextStyle(
+                                    color: AppPalette.civicGreen,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 12.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+
+        const SizedBox(height: 8),
         Row(
           children: [
             const Icon(Icons.bolt_rounded, color: AppPalette.civicGreen),
             const SizedBox(width: 8),
             Text(
               strings.text('pendingActions'),
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
             ),
@@ -87,7 +302,7 @@ class ActivityScreen extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               strings.text('recentActivity'),
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
             ),

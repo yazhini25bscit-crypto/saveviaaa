@@ -394,6 +394,47 @@ void main() {
     expect(find.text('Post-Matric Scholarship for Higher Studies'), findsOneWidget);
   });
 
+  testWidgets('Interactive Document Checklist updates completed status and auto-saves progress', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = SharedPreferencesStorage();
+    final store = SaveviaStore(storage: storage);
+    await tester.runAsync(() => store.loadFromStorage());
+
+    await tester.pumpWidget(
+      SaveviaApp(
+        store: store,
+        showSplash: false,
+        showOnboarding: false,
+        showAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Open Activity / Document Checklist tab
+    await tester.tap(find.text('Activity'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Interactive Document Checklist'), findsOneWidget);
+    expect(find.text('Progress saved automatically'), findsOneWidget);
+    final beforeDone = store.overallDocumentProgress.done;
+
+    // Toggle a pending document checkbox directly on the checklist tab
+    await tester.tap(find.text('Valid Family Income Certificate'));
+    await tester.pumpAndSettle();
+    expect(store.overallDocumentProgress.done, beforeDone + 1);
+
+    // Reload into a new SaveviaStore instance to verify automatic progress saving
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      final reloaded = SaveviaStore(storage: storage);
+      await reloaded.loadFromStorage();
+      expect(reloaded.isChecked('post-matric-scholarship', 'doc:pms-doc-income'), isTrue);
+      expect(reloaded.overallDocumentProgress.done, beforeDone + 1);
+    });
+  });
+
   testWidgets('Savevia renders blue/white/green UI, switches tabs, and translates EN/TA/HI', (
     WidgetTester tester,
   ) async {

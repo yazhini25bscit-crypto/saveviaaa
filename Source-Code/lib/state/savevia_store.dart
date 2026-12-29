@@ -360,6 +360,38 @@ class SaveviaStore extends ChangeNotifier {
     );
   }
 
+  ({int done, int total, double ratio, bool allCompleted}) docProgressFor(
+    GovernmentScheme scheme,
+  ) {
+    final map = _checklist[scheme.id] ?? const {};
+    final total = scheme.documents.length;
+    var done = 0;
+    for (final doc in scheme.documents) {
+      if (map['doc:${doc.id}'] == true) done++;
+    }
+    return (
+      done: done,
+      total: total,
+      ratio: total == 0 ? 0.0 : done / total,
+      allCompleted: total > 0 && done == total,
+    );
+  }
+
+  ({int done, int total, double ratio}) get overallDocumentProgress {
+    var done = 0;
+    var total = 0;
+    for (final scheme in savedSchemes) {
+      final dp = docProgressFor(scheme);
+      done += dp.done;
+      total += dp.total;
+    }
+    return (
+      done: done,
+      total: total,
+      ratio: total == 0 ? 0.0 : done / total,
+    );
+  }
+
   void addBookmark(
     GovernmentScheme scheme, {
     BookmarkStage stage = BookmarkStage.saved,

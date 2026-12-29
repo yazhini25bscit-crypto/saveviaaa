@@ -131,6 +131,11 @@ class AppStrings {
       'occ_salaried': 'Salaried / Other',
       'occ_seniorRetired': 'Senior / Retired',
       'occ_parentGuardian': 'Parent / Guardian',
+      'documentChecklistTitle': 'Interactive Document Checklist',
+      'completedStatus': 'Completed',
+      'pendingStatus': 'Pending',
+      'allDocsCompleted': 'All documents completed',
+      'autoSavedProgress': 'Progress saved automatically',
     },
     'ta': {
       'appTitle': 'சேவியா (Savevia)',
@@ -251,6 +256,11 @@ class AppStrings {
       'occ_salaried': 'ஊதியம் பெறுபவர் / பிற',
       'occ_seniorRetired': 'மூத்த குடிமகன் / ஓய்வூதியர்',
       'occ_parentGuardian': 'பெற்றோர் / பாதுகாவலர்',
+      'documentChecklistTitle': 'ஆவண சரிபார்ப்பு பட்டியல்',
+      'completedStatus': 'முடிந்தது',
+      'pendingStatus': 'நிலுவையில்',
+      'allDocsCompleted': 'அனைத்து ஆவணங்களும் தயார்',
+      'autoSavedProgress': 'முன்னேற்றம் தானாகச் சேமிக்கப்பட்டது',
     },
     'hi': {
       'appTitle': 'सेवविया (Savevia)',
@@ -371,6 +381,11 @@ class AppStrings {
       'occ_salaried': 'नौकरीपेशा / अन्य',
       'occ_seniorRetired': 'वरिष्ठ / सेवानिवृत्त',
       'occ_parentGuardian': 'माता-पिता / अभिभावक',
+      'documentChecklistTitle': 'इंटरैक्टिव दस्तावेज़ चेकलिस्ट',
+      'completedStatus': 'पूर्ण',
+      'pendingStatus': 'बाकी',
+      'allDocsCompleted': 'सभी दस्तावेज़ पूर्ण हैं',
+      'autoSavedProgress': 'प्रगति स्वचालित रूप से सहेजी गई',
     },
   };
 
