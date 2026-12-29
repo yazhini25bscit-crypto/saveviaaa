@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/theme/app_theme.dart';
 import '../l10n/app_strings.dart';
 import '../state/savevia_store.dart';
+import 'application_guidance_screen.dart';
 import 'scheme_detail_sheet.dart';
 
 class ActivityScreen extends StatelessWidget {
@@ -241,11 +242,24 @@ class ActivityScreen extends StatelessWidget {
           children: [
             const Icon(Icons.bolt_rounded, color: AppPalette.civicGreen),
             const SizedBox(width: 8),
-            Text(
-              strings.text('pendingActions'),
-              style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
+            Expanded(
+              child: Text(
+                strings.text('pendingActions'),
+                style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+              ),
+            ),
+            TextButton.icon(
+              onPressed: () {
+                Navigator.of(context).push(
+                  buildSmoothRoute(
+                    ApplicationGuidanceScreen(store: store),
                   ),
+                );
+              },
+              icon: const Icon(Icons.assistant_direction_rounded, size: 18),
+              label: Text(strings.text('applicationGuidance')),
             ),
           ],
         ),

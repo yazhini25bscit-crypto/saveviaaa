@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:savevia/app.dart';
 import 'package:savevia/models/scheme.dart';
+import 'package:savevia/screens/activity_screen.dart';
 import 'package:savevia/screens/auth_screens.dart';
 import 'package:savevia/screens/bookmarks_screen.dart';
 import 'package:savevia/state/eligibility_engine.dart';
@@ -433,6 +434,44 @@ void main() {
       expect(reloaded.isChecked('post-matric-scholarship', 'doc:pms-doc-income'), isTrue);
       expect(reloaded.overallDocumentProgress.done, beforeDone + 1);
     });
+  });
+
+  testWidgets('Application Guidance shows step-by-step instructions with official government portal links', (
+    WidgetTester tester,
+  ) async {
+    final store = SaveviaStore();
+    await tester.pumpWidget(
+      SaveviaApp(
+        store: store,
+        showSplash: false,
+        showOnboarding: false,
+        showAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Activity'));
+    await tester.pumpAndSettle();
+
+    final guideBtn = find.text('Application Guidance');
+    final activityScroll = find.descendant(
+      of: find.byType(ActivityScreen),
+      matching: find.byType(Scrollable),
+    ).first;
+    await tester.scrollUntilVisible(guideBtn, 250, scrollable: activityScroll);
+    await tester.tap(guideBtn);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Official Government Portals'), findsOneWidget);
+    expect(find.text('https://scholarships.gov.in'), findsAtLeastNWidgets(1));
+    expect(find.text('https://scholarships.gov.in/otrapplication'), findsAtLeastNWidgets(1));
+
+    await tester.scrollUntilVisible(
+      find.text('Complete OTR & Bank DBT Check'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Complete OTR & Bank DBT Check'), findsOneWidget);
   });
 
   testWidgets('Savevia renders blue/white/green UI, switches tabs, and translates EN/TA/HI', (

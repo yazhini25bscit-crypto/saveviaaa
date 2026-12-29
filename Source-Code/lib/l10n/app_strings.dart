@@ -136,6 +136,10 @@ class AppStrings {
       'pendingStatus': 'Pending',
       'allDocsCompleted': 'All documents completed',
       'autoSavedProgress': 'Progress saved automatically',
+      'applicationGuidance': 'Application Guidance',
+      'guidanceSubtitle': 'Follow step-by-step instructions and verified government portal links.',
+      'openAppGuide': 'Step-by-Step Application Guide',
+      'officialPortals': 'Official Government Portals',
     },
     'ta': {
       'appTitle': 'சேவியா (Savevia)',
@@ -261,6 +265,10 @@ class AppStrings {
       'pendingStatus': 'நிலுவையில்',
       'allDocsCompleted': 'அனைத்து ஆவணங்களும் தயார்',
       'autoSavedProgress': 'முன்னேற்றம் தானாகச் சேமிக்கப்பட்டது',
+      'applicationGuidance': 'விண்ணப்ப வழிகாட்டுதல்',
+      'guidanceSubtitle': 'படிப்படியான வழிமுறைகள் மற்றும் அதிகாரப்பூர்வ அரசு இணையதள இணைப்புகள்.',
+      'openAppGuide': 'படிப்படியான விண்ணப்ப வழிகாட்டி',
+      'officialPortals': 'அதிகாரப்பூர்வ அரசு இணையதளங்கள்',
     },
     'hi': {
       'appTitle': 'सेवविया (Savevia)',
@@ -386,6 +394,10 @@ class AppStrings {
       'pendingStatus': 'बाकी',
       'allDocsCompleted': 'सभी दस्तावेज़ पूर्ण हैं',
       'autoSavedProgress': 'प्रगति स्वचालित रूप से सहेजी गई',
+      'applicationGuidance': 'आवेदन मार्गदर्शन',
+      'guidanceSubtitle': 'आधिकारिक सरकारी पोर्टल लिंक के साथ चरण-दर-चरण आवेदन निर्देश देखें।',
+      'openAppGuide': 'चरण-दर-चरण आवेदन गाइड',
+      'officialPortals': 'आधिकारिक सरकारी पोर्टल',
     },
   };
 

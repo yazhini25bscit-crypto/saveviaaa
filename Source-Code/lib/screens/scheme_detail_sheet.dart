@@ -4,6 +4,7 @@ import '../core/theme/app_theme.dart';
 import '../l10n/app_strings.dart';
 import '../models/scheme.dart';
 import '../state/savevia_store.dart';
+import 'application_guidance_screen.dart';
 
 class SchemeDetailScreen extends StatefulWidget {
   final GovernmentScheme scheme;
@@ -384,12 +385,33 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
                 ),
               const SizedBox(height: 12),
 
-              // Application Steps Checklist
-              Text(
-                strings.text('applicationSteps'),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+              // Application Steps Checklist + Dedicated Application Guidance Link
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      strings.text('applicationSteps'),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        buildSmoothRoute(
+                          ApplicationGuidanceScreen(
+                            store: widget.store,
+                            initialScheme: scheme,
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.assistant_direction_rounded, size: 18),
+                    label: Text(strings.text('applicationGuidance')),
+                  ),
+                ],
               ),
               const SizedBox(height: 6),
               for (var i = 0; i < scheme.nextSteps.length; i++)

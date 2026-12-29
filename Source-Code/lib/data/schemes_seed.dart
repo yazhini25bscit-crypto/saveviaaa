@@ -79,6 +79,7 @@ const List<GovernmentScheme> seedSchemes = [
         channel: 'NSP Portal + Bank Branch',
         timeline: 'Day 1–2',
         detail: 'Generate OTR ID and confirm Aadhaar-bank DBT seeding.',
+        portalUrl: 'https://scholarships.gov.in/otrapplication',
       ),
       SchemeStep(
         id: 'pms-step-2',
@@ -93,6 +94,7 @@ const List<GovernmentScheme> seedSchemes = [
         channel: 'scholarships.gov.in',
         timeline: 'Day 8–14',
         detail: 'Lock online application and notify your college nodal officer.',
+        portalUrl: 'https://scholarships.gov.in',
       ),
     ],
     tags: ['student', 'scholarship', 'college', 'tuition', 'nsp', 'otr'],

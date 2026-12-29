@@ -58,6 +58,7 @@ class SchemeStep {
   final String channel;
   final String timeline;
   final String detail;
+  final String? portalUrl;
 
   const SchemeStep({
     required this.id,
@@ -65,6 +66,7 @@ class SchemeStep {
     required this.channel,
     required this.timeline,
     required this.detail,
+    this.portalUrl,
   });
 }
 
