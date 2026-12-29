@@ -216,6 +216,44 @@ void main() {
     expect(find.text('https://scholarships.gov.in'), findsOneWidget);
   });
 
+  testWidgets('Scheme listing cards show name, description, department, eligibility, and bookmark toggle', (
+    WidgetTester tester,
+  ) async {
+    final store = SaveviaStore();
+    await tester.pumpWidget(
+      SaveviaApp(
+        store: store,
+        showSplash: false,
+        showOnboarding: false,
+        showAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Filter to PM-KISAN so its SchemeCard is in clear view
+    await tester.enterText(find.byType(TextField).first, 'PM-KISAN');
+    await tester.pumpAndSettle();
+
+    expect(find.text('PM-KISAN Farmer Income Support'), findsOneWidget);
+    expect(find.text('Ministry of Agriculture & Farmers Welfare'), findsOneWidget);
+    expect(
+      find.textContaining('Transfers ₹2,000 every four months'),
+      findsOneWidget,
+    );
+    expect(find.text('Eligibility Rules'), findsOneWidget);
+    expect(
+      find.textContaining('Applicant family holds cultivable agricultural land'),
+      findsOneWidget,
+    );
+
+    expect(store.isBookmarked('pm-kisan-income-support'), isFalse);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -220));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Bookmark').first);
+    await tester.pumpAndSettle();
+    expect(store.isBookmarked('pm-kisan-income-support'), isTrue);
+  });
+
   testWidgets('Savevia renders blue/white/green UI, switches tabs, and translates EN/TA/HI', (
     WidgetTester tester,
   ) async {

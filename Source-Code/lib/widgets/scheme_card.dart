@@ -186,6 +186,56 @@ class SchemeCard extends StatelessWidget {
                 color: colorScheme.onSurface.withValues(alpha: 0.88),
               ),
             ),
+            if (scheme.eligibility.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+                decoration: BoxDecoration(
+                  color: AppPalette.skyTint.withValues(
+                    alpha: theme.brightness == Brightness.dark ? 0.14 : 0.7,
+                  ),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: AppPalette.primaryBlue.withValues(alpha: 0.2),
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.verified_user_rounded,
+                      size: 16,
+                      color: AppPalette.primaryBlue,
+                    ),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            strings.text('eligibility'),
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: theme.brightness == Brightness.dark
+                                  ? colorScheme.primary
+                                  : AppPalette.deepBlue,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            scheme.eligibility.first,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             if (bookmarked || progress.done > 0) ...[
               const SizedBox(height: 12),
               TweenAnimationBuilder<double>(
