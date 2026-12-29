@@ -4,7 +4,7 @@ import 'package:savevia/models/scheme.dart';
 import 'package:savevia/state/savevia_store.dart';
 
 void main() {
-  testWidgets('Savevia animated splash displays logo and tagline then transitions home', (
+  testWidgets('Savevia animated splash transitions into 3-screen onboarding and home', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -20,6 +20,40 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pumpAndSettle();
 
+    // Onboarding Slide 1: Scheme Search
+    expect(find.text('Search Schemes Easily'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+
+    // Onboarding Slide 2: Bookmark & Eligibility
+    expect(find.text('Bookmark & Verify Eligibility'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+
+    // Onboarding Slide 3: Document Checklist
+    expect(find.text('Document Checklist & Next Steps'), findsOneWidget);
+    await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
+
+    // Arrives at Home Directory
+    expect(find.text('Post-Matric Scholarship for Higher Studies'), findsOneWidget);
+  });
+
+  testWidgets('Onboarding Skip button goes directly to Home Directory', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const SaveviaApp(
+        showSplash: false,
+        showOnboarding: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Search Schemes Easily'), findsOneWidget);
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Post-Matric Scholarship for Higher Studies'), findsOneWidget);
   });
 
@@ -27,7 +61,9 @@ void main() {
     WidgetTester tester,
   ) async {
     final store = SaveviaStore();
-    await tester.pumpWidget(SaveviaApp(store: store, showSplash: false));
+    await tester.pumpWidget(
+      SaveviaApp(store: store, showSplash: false, showOnboarding: false),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Savevia'), findsAtLeastNWidgets(1));

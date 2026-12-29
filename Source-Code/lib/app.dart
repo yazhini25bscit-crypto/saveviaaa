@@ -5,18 +5,21 @@ import 'screens/activity_screen.dart';
 import 'screens/bookmarks_screen.dart';
 import 'screens/directory_screen.dart';
 import 'screens/examples_screen.dart';
+import 'screens/onboarding_screen.dart';
 import 'screens/splash_screen.dart';
 import 'state/savevia_store.dart';
 
 class SaveviaApp extends StatefulWidget {
   final SaveviaStore? store;
   final bool showSplash;
+  final bool showOnboarding;
   final Duration splashDuration;
 
   const SaveviaApp({
     super.key,
     this.store,
     this.showSplash = true,
+    this.showOnboarding = true,
     this.splashDuration = const Duration(milliseconds: 1800),
   });
 
@@ -27,6 +30,7 @@ class SaveviaApp extends StatefulWidget {
 class _SaveviaAppState extends State<SaveviaApp> {
   late final SaveviaStore _store;
   late bool _showingSplash;
+  late bool _showingOnboarding;
   int _selectedIndex = 0;
 
   @override
@@ -34,6 +38,7 @@ class _SaveviaAppState extends State<SaveviaApp> {
     super.initState();
     _store = widget.store ?? SaveviaStore();
     _showingSplash = widget.showSplash;
+    _showingOnboarding = widget.showOnboarding;
   }
 
   @override
@@ -87,9 +92,16 @@ class _SaveviaAppState extends State<SaveviaApp> {
                     displayDuration: widget.splashDuration,
                     onFinished: () => setState(() => _showingSplash = false),
                   )
-                : Scaffold(
-                    key: const ValueKey('savevia-home'),
-                    appBar: AppBar(
+                : _showingOnboarding
+                    ? OnboardingScreen(
+                        key: const ValueKey('savevia-onboarding'),
+                        strings: strings,
+                        onLanguageChanged: _store.setLanguage,
+                        onComplete: () => setState(() => _showingOnboarding = false),
+                      )
+                    : Scaffold(
+                        key: const ValueKey('savevia-home'),
+                        appBar: AppBar(
               title: Row(
                 children: [
                   Container(
