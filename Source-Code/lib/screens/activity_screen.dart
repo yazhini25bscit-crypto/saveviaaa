@@ -19,6 +19,8 @@ class ActivityScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final saved = store.savedSchemes;
     final overallDocs = store.overallDocumentProgress;
+    final appProgress = store.overallApplicationProgress;
+    final recentlyViewed = store.recentlyViewedSchemes;
     final pending = store.pendingActions;
     final history = store.activity;
     final theme = Theme.of(context);
@@ -26,12 +28,12 @@ class ActivityScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        // Interactive Document Checklist Progress Header
+        // Activity Tracker Summary Dashboard
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             gradient: AppGradients.heroBanner,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -39,75 +41,267 @@ class ActivityScreen extends StatelessWidget {
               Row(
                 children: [
                   const Icon(
-                    Icons.checklist_rounded,
+                    Icons.insights_rounded,
                     color: AppPalette.crispWhite,
                     size: 24,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      strings.text('documentChecklistTitle'),
-                      style: theme.textTheme.titleMedium?.copyWith(
+                      strings.text('activityTrackerTitle'),
+                      style: theme.textTheme.titleLarge?.copyWith(
                         color: AppPalette.crispWhite,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppPalette.crispWhite.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      '${overallDocs.done}/${overallDocs.total}',
-                      style: const TextStyle(
-                        color: AppPalette.crispWhite,
-                        fontWeight: FontWeight.w800,
-                      ),
+                  Text(
+                    '${(appProgress.ratio * 100).round()}%',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: AppPalette.crispWhite,
+                      fontWeight: FontWeight.w900,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: _TrackerMetricTile(
+                      icon: Icons.bookmark_added_rounded,
+                      value: '${store.bookmarkCount}',
+                      label: strings.text('navBookmarks'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _TrackerMetricTile(
+                      icon: Icons.checklist_rounded,
+                      value: '${overallDocs.done}/${overallDocs.total}',
+                      label: strings.text('completedChecklistsLabel'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _TrackerMetricTile(
+                      icon: Icons.visibility_rounded,
+                      value: '${recentlyViewed.length}',
+                      label: strings.text('recentlyViewedTitle'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
               TweenAnimationBuilder<double>(
-                tween: Tween<double>(begin: 0, end: overallDocs.ratio),
+                tween: Tween<double>(begin: 0, end: appProgress.ratio),
                 duration: const Duration(milliseconds: 300),
                 builder: (context, val, _) => ClipRRect(
                   borderRadius: BorderRadius.circular(999),
                   child: LinearProgressIndicator(
                     value: val,
-                    minHeight: 8,
+                    minHeight: 7,
                     color: AppPalette.crispWhite,
                     backgroundColor: AppPalette.crispWhite.withValues(alpha: 0.25),
                   ),
                 ),
               ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.cloud_done_rounded,
-                    size: 15,
-                    color: AppPalette.crispWhite,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    strings.text('autoSavedProgress'),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppPalette.crispWhite.withValues(alpha: 0.92),
-                    ),
-                  ),
-                ],
+              const SizedBox(height: 6),
+              Text(
+                '${strings.text('applicationProgressTitle')}: ${appProgress.done}/${appProgress.total} • ${strings.text('autoSavedProgress')}',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: AppPalette.crispWhite.withValues(alpha: 0.92),
+                ),
               ),
             ],
           ),
         ),
+        const SizedBox(height: 16),
+
+        // Recently Viewed Schemes
+        Row(
+          children: [
+            const Icon(Icons.history_toggle_off_rounded, color: AppPalette.primaryBlue),
+            const SizedBox(width: 8),
+            Text(
+              strings.text('recentlyViewedTitle'),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        if (recentlyViewed.isEmpty)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Text(strings.text('noRecentlyViewed')),
+            ),
+          )
+        else
+          SizedBox(
+            height: 102,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: recentlyViewed.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              itemBuilder: (context, idx) {
+                final scheme = recentlyViewed[idx];
+                final prog = store.progressFor(scheme);
+                return SizedBox(
+                  width: 220,
+                  child: Card(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(18),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          buildSmoothRoute(
+                            SchemeDetailScreen(scheme: scheme, store: store),
+                          ),
+                        );
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  AppIcons.forCategory(scheme.category),
+                                  size: 16,
+                                  color: AppPalette.primaryBlue,
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    scheme.shortCode,
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppPalette.civicGreen,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  '${(prog.ratio * 100).round()}%',
+                                  style: const TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Text(
+                              scheme.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        const SizedBox(height: 16),
+
+        // Application Progress per Bookmarked Scheme
+        Row(
+          children: [
+            const Icon(Icons.trending_up_rounded, color: AppPalette.civicGreen),
+            const SizedBox(width: 8),
+            Text(
+              strings.text('applicationProgressTitle'),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        if (saved.isEmpty)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Text(strings.text('emptyBookmarks')),
+            ),
+          )
+        else
+          for (final scheme in saved)
+            Builder(
+              builder: (context) {
+                final bm = store.bookmarkFor(scheme.id)!;
+                final prog = store.progressFor(scheme);
+                final docProg = store.docProgressFor(scheme);
+                final stepsDone = prog.done - docProg.done;
+                final stepsTotal = prog.total - docProg.total;
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                scheme.title,
+                                style: const TextStyle(fontWeight: FontWeight.w800),
+                              ),
+                            ),
+                            Chip(
+                              visualDensity: VisualDensity.compact,
+                              label: Text(strings.stageLabelFor(bm.stage)),
+                              backgroundColor: AppPalette.mintTint,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        LinearProgressIndicator(
+                          value: prog.ratio,
+                          minHeight: 7,
+                          color: AppPalette.civicGreen,
+                          backgroundColor: AppPalette.primaryBlue.withValues(alpha: 0.14),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '${strings.text('requirements')}: ${docProg.done}/${docProg.total} • ${strings.text('stepsDoneLabel')}: $stepsDone/$stepsTotal (${(prog.ratio * 100).round()}%)',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
         const SizedBox(height: 14),
 
+        // Interactive Document Checklist Section
+        Row(
+          children: [
+            const Icon(Icons.checklist_rounded, color: AppPalette.primaryBlue),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                strings.text('documentChecklistTitle'),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
         if (saved.isEmpty)
           Card(
             child: Padding(
@@ -342,6 +536,54 @@ class ActivityScreen extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+class _TrackerMetricTile extends StatelessWidget {
+  final IconData icon;
+  final String value;
+  final String label;
+
+  const _TrackerMetricTile({
+    required this.icon,
+    required this.value,
+    required this.label,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppPalette.crispWhite.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: AppPalette.crispWhite),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            style: const TextStyle(
+              color: AppPalette.crispWhite,
+              fontWeight: FontWeight.w900,
+              fontSize: 16,
+            ),
+          ),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: AppPalette.crispWhite.withValues(alpha: 0.9),
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

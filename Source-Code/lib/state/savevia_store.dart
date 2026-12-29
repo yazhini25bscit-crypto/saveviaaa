@@ -60,6 +60,8 @@ class SaveviaStore extends ChangeNotifier {
     ),
   ];
 
+  final List<String> _recentlyViewedIds = ['post-matric-scholarship'];
+
   final List<({String id, String title, String detail, bool read})> _notifications = [
     (
       id: 'notif-1',
@@ -141,6 +143,13 @@ class SaveviaStore extends ChangeNotifier {
           );
       }
 
+      final rawRecent = decoded['recentlyViewedIds'];
+      if (rawRecent is List) {
+        _recentlyViewedIds
+          ..clear()
+          ..addAll(rawRecent.whereType<String>());
+      }
+
       notifyListeners();
     } catch (_) {
       // Preserve defaults if persisted JSON is malformed
@@ -155,6 +164,7 @@ class SaveviaStore extends ChangeNotifier {
       'bookmarks': _bookmarks.map((k, v) => MapEntry(k, v.toJson())),
       'checklist': _checklist,
       'activity': _activity.map((a) => a.toJson()).toList(),
+      'recentlyViewedIds': _recentlyViewedIds,
     });
   }
 
@@ -389,6 +399,50 @@ class SaveviaStore extends ChangeNotifier {
       done: done,
       total: total,
       ratio: total == 0 ? 0.0 : done / total,
+    );
+  }
+
+  List<GovernmentScheme> get recentlyViewedSchemes {
+    final result = <GovernmentScheme>[];
+    for (final id in _recentlyViewedIds) {
+      final match = _schemes.where((s) => s.id == id).firstOrNull;
+      if (match != null) result.add(match);
+    }
+    return result;
+  }
+
+  void recordRecentlyViewed(GovernmentScheme scheme) {
+    if (_recentlyViewedIds.isNotEmpty && _recentlyViewedIds.first == scheme.id) {
+      return;
+    }
+    _recentlyViewedIds.remove(scheme.id);
+    _recentlyViewedIds.insert(0, scheme.id);
+    if (_recentlyViewedIds.length > 8) {
+      _recentlyViewedIds.removeRange(8, _recentlyViewedIds.length);
+    }
+    _log(scheme.id, 'Viewed ${scheme.title}.');
+    _persist();
+    notifyListeners();
+  }
+
+  ({int done, int total, double ratio, int completedChecklists})
+      get overallApplicationProgress {
+    var done = 0;
+    var total = 0;
+    var completedChecklists = 0;
+    for (final scheme in savedSchemes) {
+      final prog = progressFor(scheme);
+      done += prog.done;
+      total += prog.total;
+      if (prog.total > 0 && prog.done == prog.total) {
+        completedChecklists++;
+      }
+    }
+    return (
+      done: done,
+      total: total,
+      ratio: total == 0 ? 0.0 : done / total,
+      completedChecklists: completedChecklists,
     );
   }
 

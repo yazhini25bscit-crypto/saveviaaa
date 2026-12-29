@@ -27,6 +27,11 @@ class _ApplicationGuidanceScreenState extends State<ApplicationGuidanceScreen> {
   void initState() {
     super.initState();
     _selectedScheme = widget.initialScheme ?? widget.store.schemes.first;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        widget.store.recordRecentlyViewed(_selectedScheme);
+      }
+    });
   }
 
   void _copyPortalUrl(BuildContext context, AppStrings strings, String url) {
@@ -128,6 +133,7 @@ class _ApplicationGuidanceScreenState extends State<ApplicationGuidanceScreen> {
                 onChanged: (id) {
                   if (id == null) return;
                   final found = widget.store.schemes.firstWhere((s) => s.id == id);
+                  widget.store.recordRecentlyViewed(found);
                   setState(() => _selectedScheme = found);
                 },
               ),

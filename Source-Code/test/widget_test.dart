@@ -417,8 +417,25 @@ void main() {
     await tester.tap(find.text('Activity'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Interactive Document Checklist'), findsOneWidget);
-    expect(find.text('Progress saved automatically'), findsOneWidget);
+    expect(find.text('Activity Tracker'), findsOneWidget);
+    expect(find.text('Recently Viewed Schemes'), findsAtLeastNWidgets(1));
+    expect(find.text('Application Progress'), findsOneWidget);
+
+    final activityScroll = find.descendant(
+      of: find.byType(ActivityScreen),
+      matching: find.byType(Scrollable),
+    ).first;
+    await tester.scrollUntilVisible(
+      find.text('Valid Family Income Certificate'),
+      250,
+      scrollable: activityScroll,
+    );
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Valid Family Income Certificate')),
+      alignment: 0.5,
+    );
+    await tester.pumpAndSettle();
+
     final beforeDone = store.overallDocumentProgress.done;
 
     // Toggle a pending document checkbox directly on the checklist tab
@@ -434,6 +451,23 @@ void main() {
       expect(reloaded.isChecked('post-matric-scholarship', 'doc:pms-doc-income'), isTrue);
       expect(reloaded.overallDocumentProgress.done, beforeDone + 1);
     });
+  });
+
+  test('Activity Tracker records recently viewed schemes and computes overall application progress', () async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = SharedPreferencesStorage();
+    final store = SaveviaStore(storage: storage);
+    await store.loadFromStorage();
+
+    final kisan = store.schemes.firstWhere((s) => s.id == 'pm-kisan-income-support');
+    store.recordRecentlyViewed(kisan);
+    expect(store.recentlyViewedSchemes.first.id, 'pm-kisan-income-support');
+    expect(store.overallApplicationProgress.total, greaterThan(0));
+
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    final reloaded = SaveviaStore(storage: storage);
+    await reloaded.loadFromStorage();
+    expect(reloaded.recentlyViewedSchemes.first.id, 'pm-kisan-income-support');
   });
 
   testWidgets('Application Guidance shows step-by-step instructions with official government portal links', (

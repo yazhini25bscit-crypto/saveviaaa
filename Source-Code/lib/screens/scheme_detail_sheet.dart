@@ -29,6 +29,11 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
     _noteController = TextEditingController(
       text: widget.store.bookmarkFor(widget.scheme.id)?.note ?? '',
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        widget.store.recordRecentlyViewed(widget.scheme);
+      }
+    });
   }
 
   @override

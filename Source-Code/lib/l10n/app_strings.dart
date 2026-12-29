@@ -140,6 +140,12 @@ class AppStrings {
       'guidanceSubtitle': 'Follow step-by-step instructions and verified government portal links.',
       'openAppGuide': 'Step-by-Step Application Guide',
       'officialPortals': 'Official Government Portals',
+      'activityTrackerTitle': 'Activity Tracker',
+      'recentlyViewedTitle': 'Recently Viewed Schemes',
+      'applicationProgressTitle': 'Application Progress',
+      'completedChecklistsLabel': 'Checklists Done',
+      'noRecentlyViewed': 'Open any scheme guide to see your recently viewed history.',
+      'stepsDoneLabel': 'Steps',
     },
     'ta': {
       'appTitle': 'சேவியா (Savevia)',
@@ -269,6 +275,12 @@ class AppStrings {
       'guidanceSubtitle': 'படிப்படியான வழிமுறைகள் மற்றும் அதிகாரப்பூர்வ அரசு இணையதள இணைப்புகள்.',
       'openAppGuide': 'படிப்படியான விண்ணப்ப வழிகாட்டி',
       'officialPortals': 'அதிகாரப்பூர்வ அரசு இணையதளங்கள்',
+      'activityTrackerTitle': 'செயல்பாட்டு கண்காணிப்பு',
+      'recentlyViewedTitle': 'சமீபத்தில் பார்த்த திட்டங்கள்',
+      'applicationProgressTitle': 'விண்ணப்ப முன்னேற்றம்',
+      'completedChecklistsLabel': 'முடிந்த பட்டியல்கள்',
+      'noRecentlyViewed': 'சமீபத்தில் பார்த்த வரலாற்றைக் காண எந்த திட்டத்தையும் திறக்கவும்.',
+      'stepsDoneLabel': 'படிகள்',
     },
     'hi': {
       'appTitle': 'सेवविया (Savevia)',
@@ -398,6 +410,12 @@ class AppStrings {
       'guidanceSubtitle': 'आधिकारिक सरकारी पोर्टल लिंक के साथ चरण-दर-चरण आवेदन निर्देश देखें।',
       'openAppGuide': 'चरण-दर-चरण आवेदन गाइड',
       'officialPortals': 'आधिकारिक सरकारी पोर्टल',
+      'activityTrackerTitle': 'गतिविधि ट्रैकर',
+      'recentlyViewedTitle': 'हाल ही में देखी गई योजनाएं',
+      'applicationProgressTitle': 'आवेदन प्रगति',
+      'completedChecklistsLabel': 'पूर्ण चेकलिस्ट',
+      'noRecentlyViewed': 'हाल ही में देखी गई योजनाएं देखने के लिए कोई भी योजना खोलें।',
+      'stepsDoneLabel': 'चरण',
     },
   };
 
