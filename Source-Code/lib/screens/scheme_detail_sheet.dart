@@ -5,6 +5,7 @@ import '../l10n/app_strings.dart';
 import '../models/scheme.dart';
 import '../state/savevia_store.dart';
 import 'application_guidance_screen.dart';
+import 'scheme_comparison_screen.dart';
 
 class SchemeDetailScreen extends StatefulWidget {
   final GovernmentScheme scheme;
@@ -57,6 +58,20 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
           appBar: AppBar(
             title: Text(scheme.shortCode),
             actions: [
+              IconButton(
+                tooltip: strings.text('compareSchemes'),
+                icon: const Icon(Icons.compare_arrows_rounded),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    buildSmoothRoute(
+                      SchemeComparisonScreen(
+                        store: widget.store,
+                        initialSchemeA: scheme,
+                      ),
+                    ),
+                  );
+                },
+              ),
               IconButton(
                 tooltip: bookmark != null
                     ? strings.text('bookmarked')

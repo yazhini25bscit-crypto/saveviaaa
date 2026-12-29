@@ -5,10 +5,10 @@ import 'screens/activity_screen.dart';
 import 'screens/auth_screens.dart';
 import 'screens/bookmarks_screen.dart';
 import 'screens/directory_screen.dart';
-import 'screens/eligibility_checker_screen.dart';
 import 'screens/examples_screen.dart';
 import 'screens/notifications_screen.dart';
 import 'screens/onboarding_screen.dart';
+import 'screens/scheme_comparison_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/splash_screen.dart';
 import 'state/savevia_store.dart';
@@ -155,13 +155,13 @@ class _SaveviaAppState extends State<SaveviaApp> {
                               ),
                               actions: [
                                 Builder(
-                                  builder: (navCtx) => IconButton(
-                                    tooltip: strings.text('eligibilityChecker'),
-                                    icon: const Icon(Icons.verified_user_rounded),
+                                  builder: (cmpCtx) => IconButton(
+                                    tooltip: strings.text('compareSchemes'),
+                                    icon: const Icon(Icons.compare_arrows_rounded),
                                     onPressed: () {
-                                      Navigator.of(navCtx).push(
+                                      Navigator.of(cmpCtx).push(
                                         buildSmoothRoute(
-                                          EligibilityCheckerScreen(store: _store),
+                                          SchemeComparisonScreen(store: _store),
                                         ),
                                       );
                                     },
@@ -181,32 +181,6 @@ class _SaveviaAppState extends State<SaveviaApp> {
                                     ),
                                   ),
                                 ),
-                                PopupMenuButton<String>(
-                                  tooltip: strings.text('selectLanguageMenu'),
-                                  icon: const Icon(Icons.translate_rounded),
-                                  onSelected: _store.setLanguage,
-                                  itemBuilder: (_) => AppStrings.languageNames.entries
-                                      .map(
-                                        (e) => PopupMenuItem<String>(
-                                          value: e.key,
-                                          child: Row(
-                                            children: [
-                                              if (_store.languageCode == e.key)
-                                                const Icon(
-                                                  Icons.check_rounded,
-                                                  size: 18,
-                                                  color: AppPalette.civicGreen,
-                                                )
-                                              else
-                                                const SizedBox(width: 18),
-                                              const SizedBox(width: 8),
-                                              Text(e.value),
-                                            ],
-                                          ),
-                                        ),
-                                      )
-                                      .toList(),
-                                ),
                                 Builder(
                                   builder: (settingsCtx) => IconButton(
                                     tooltip: strings.text('settingsTitle'),
@@ -219,15 +193,6 @@ class _SaveviaAppState extends State<SaveviaApp> {
                                       );
                                     },
                                   ),
-                                ),
-                                IconButton(
-                                  tooltip: strings.text('toggleThemeMenu'),
-                                  icon: Icon(
-                                    _store.themeMode == ThemeMode.dark
-                                        ? Icons.light_mode_rounded
-                                        : Icons.dark_mode_rounded,
-                                  ),
-                                  onPressed: _store.toggleThemeMode,
                                 ),
                                 if (widget.showAuth)
                                   IconButton(

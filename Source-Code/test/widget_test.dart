@@ -554,6 +554,51 @@ void main() {
     });
   });
 
+  testWidgets('Scheme Comparison compares two schemes by benefits, eligibility, documents, and application process', (
+    WidgetTester tester,
+  ) async {
+    final store = SaveviaStore();
+    await tester.pumpWidget(
+      SaveviaApp(
+        store: store,
+        showSplash: false,
+        showOnboarding: false,
+        showAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.compare_arrows_rounded));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Compare Schemes'), findsAtLeastNWidgets(1));
+    expect(find.text('Scheme Benefits'), findsOneWidget);
+
+    final compareScroll = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Eligibility Rules'),
+      250,
+      scrollable: compareScroll,
+    );
+    expect(find.text('Eligibility Rules'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Required Documents'),
+      250,
+      scrollable: compareScroll,
+    );
+    expect(find.text('Required Documents'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Application Process'),
+      250,
+      scrollable: compareScroll,
+    );
+    expect(find.text('Application Process'), findsOneWidget);
+    expect(find.textContaining('PMS-EDU'), findsAtLeastNWidgets(1));
+    expect(find.textContaining('PM-JAY'), findsAtLeastNWidgets(1));
+  });
+
   testWidgets('Application Guidance shows step-by-step instructions with official government portal links', (
     WidgetTester tester,
   ) async {
