@@ -65,7 +65,7 @@ void main() {
     await tester.tap(find.text('Enter Savevia as Guest'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Post-Matric Scholarship for Higher Studies'), findsOneWidget);
+    expect(find.text('Post-Matric Scholarship for Higher Studies'), findsAtLeastNWidgets(1));
   });
 
   testWidgets('Registration and Forgot Password screens validate and function properly', (
@@ -109,7 +109,41 @@ void main() {
 
     expect(store.isSignedIn, isTrue);
     expect(store.userName, 'Ananya');
-    expect(find.text('Post-Matric Scholarship for Higher Studies'), findsOneWidget);
+    expect(find.text('Post-Matric Scholarship for Higher Studies'), findsAtLeastNWidgets(1));
+  });
+
+  testWidgets('Home dashboard displays search, popular schemes, categories, saved schemes, and notifications', (
+    WidgetTester tester,
+  ) async {
+    final store = SaveviaStore();
+    await tester.pumpWidget(
+      SaveviaApp(
+        store: store,
+        showSplash: false,
+        showOnboarding: false,
+        showAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Categories'), findsOneWidget);
+    expect(find.text('Popular Schemes'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('Saved Schemes (2)'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.textContaining('Saved Schemes (2)'), findsOneWidget);
+
+    // Open notification sheet via AppBar icon
+    await tester.tap(find.byIcon(Icons.notifications_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Scheme Alerts & Reminders'), findsOneWidget);
+    expect(find.text('Mark all read'), findsOneWidget);
+
+    await tester.tap(find.text('Mark all read'));
+    await tester.pumpAndSettle();
+    expect(store.unreadNotificationCount, 0);
   });
 
   testWidgets('Savevia renders blue/white/green UI, switches tabs, and translates EN/TA/HI', (
@@ -127,7 +161,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Savevia'), findsAtLeastNWidgets(1));
-    expect(find.text('Post-Matric Scholarship for Higher Studies'), findsOneWidget);
+    expect(find.text('Post-Matric Scholarship for Higher Studies'), findsAtLeastNWidgets(1));
 
     store.setLanguage('ta');
     await tester.pumpAndSettle();

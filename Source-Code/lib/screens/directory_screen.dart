@@ -9,11 +9,13 @@ import 'scheme_detail_sheet.dart';
 class DirectoryScreen extends StatefulWidget {
   final SaveviaStore store;
   final AppStrings strings;
+  final VoidCallback? onOpenBookmarksTab;
 
   const DirectoryScreen({
     super.key,
     required this.store,
     required this.strings,
+    this.onOpenBookmarksTab,
   });
 
   @override
@@ -35,16 +37,32 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
     super.dispose();
   }
 
+  void _openScheme(GovernmentScheme scheme) {
+    Navigator.of(context).push(
+      buildSmoothRoute(
+        SchemeDetailScreen(
+          scheme: scheme,
+          store: widget.store,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final store = widget.store;
     final strings = widget.strings;
     final schemes = store.filteredSchemes;
+    final popular = store.popularSchemes;
+    final saved = store.savedSchemes;
     final theme = Theme.of(context);
+    final isFiltered =
+        store.searchQuery.trim().isNotEmpty || store.selectedCategory != null;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
+        // Welcome Hero Dashboard Banner
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
@@ -81,7 +99,7 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          strings.text('appTitle'),
+                          '${strings.text('welcomeUser')}, ${store.userName}',
                           style: theme.textTheme.titleLarge?.copyWith(
                             color: AppPalette.crispWhite,
                             fontWeight: FontWeight.w800,
@@ -105,7 +123,7 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
                 children: [
                   _HeroMetricChip(
                     icon: Icons.bookmark_added_rounded,
-                    label: '${store.bookmarkCount} ${strings.text('navBookmarks')}',
+                    label: '${store.bookmarkCount} ${strings.text('savedSchemes')}',
                   ),
                   _HeroMetricChip(
                     icon: Icons.assignment_turned_in_rounded,
@@ -121,6 +139,8 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
           ),
         ),
         const SizedBox(height: 14),
+
+        // Search Bar
         TextField(
           controller: _searchController,
           onChanged: store.setSearchQuery,
@@ -142,46 +162,256 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
             hintText: strings.text('searchHint'),
           ),
         ),
-        const SizedBox(height: 12),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: FilterChip(
-                  avatar: const Icon(Icons.apps_rounded, size: 17),
-                  label: Text(strings.text('allCategories')),
-                  selected: store.selectedCategory == null,
-                  selectedColor: AppPalette.skyTint,
-                  checkmarkColor: AppPalette.primaryBlue,
-                  onSelected: (_) => store.setCategory(null),
-                ),
-              ),
-              for (final cat in SchemeCategory.values)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: FilterChip(
-                    avatar: Icon(
-                      AppIcons.forCategory(cat),
-                      size: 17,
-                      color: store.selectedCategory == cat
+        const SizedBox(height: 16),
+
+        // Categories Section
+        _SectionHeader(
+          icon: Icons.grid_view_rounded,
+          title: strings.text('categoriesTitle'),
+          trailing: store.selectedCategory != null
+              ? TextButton(
+                  onPressed: () => store.setCategory(null),
+                  child: Text(strings.text('allCategories')),
+                )
+              : null,
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 88,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: SchemeCategory.values.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 10),
+            itemBuilder: (context, idx) {
+              final cat = SchemeCategory.values[idx];
+              final selected = store.selectedCategory == cat;
+              final count = store.countForCategory(cat);
+              return InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => store.setCategory(selected ? null : cat),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  width: 132,
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    gradient: selected
+                        ? AppGradients.actionButton
+                        : AppGradients.benefitPanel(theme.brightness),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: selected
                           ? AppPalette.civicGreen
-                          : AppPalette.primaryBlue,
-                    ),
-                    label: Text(strings.categoryLabel(cat)),
-                    selected: store.selectedCategory == cat,
-                    selectedColor: AppPalette.mintTint,
-                    checkmarkColor: AppPalette.civicGreen,
-                    onSelected: (_) => store.setCategory(
-                      store.selectedCategory == cat ? null : cat,
+                          : theme.colorScheme.outlineVariant.withValues(alpha: 0.65),
                     ),
                   ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Icon(
+                            AppIcons.forCategory(cat),
+                            size: 22,
+                            color: selected
+                                ? AppPalette.crispWhite
+                                : AppPalette.primaryBlue,
+                          ),
+                          Text(
+                            '$count',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 12,
+                              color: selected
+                                  ? AppPalette.crispWhite
+                                  : AppPalette.civicGreen,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        strings.categoryLabel(cat),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12.5,
+                          color: selected
+                              ? AppPalette.crispWhite
+                              : theme.colorScheme.onSurface,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-            ],
+              );
+            },
           ),
         ),
-        const SizedBox(height: 14),
+
+        if (!isFiltered) ...[
+          const SizedBox(height: 18),
+          // Popular Schemes Section
+          _SectionHeader(
+            icon: Icons.trending_up_rounded,
+            title: strings.text('popularSchemes'),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 196,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: popular.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              itemBuilder: (context, idx) {
+                final scheme = popular[idx];
+                final bookmarked = store.isBookmarked(scheme.id);
+                return SizedBox(
+                  width: 268,
+                  child: Card(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(18),
+                      onTap: () => _openScheme(scheme),
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(7),
+                                  decoration: BoxDecoration(
+                                    gradient: AppGradients.actionButton,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Icon(
+                                    AppIcons.forCategory(scheme.category),
+                                    color: AppPalette.crispWhite,
+                                    size: 18,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    scheme.shortCode,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      color: AppPalette.primaryBlue,
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  visualDensity: VisualDensity.compact,
+                                  icon: Icon(
+                                    bookmarked
+                                        ? Icons.bookmark_rounded
+                                        : Icons.bookmark_outline_rounded,
+                                    color: bookmarked
+                                        ? AppPalette.civicGreen
+                                        : AppPalette.primaryBlue,
+                                  ),
+                                  onPressed: () => store.toggleBookmark(scheme),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              scheme.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const Spacer(),
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 7,
+                              ),
+                              decoration: BoxDecoration(
+                                gradient: AppGradients.benefitPanel(theme.brightness),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                scheme.benefitHighlight,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppPalette.civicGreen,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+
+          const SizedBox(height: 18),
+          // Saved Schemes Section
+          _SectionHeader(
+            icon: Icons.bookmark_added_rounded,
+            title: '${strings.text('savedSchemes')} (${saved.length})',
+            trailing: widget.onOpenBookmarksTab != null
+                ? TextButton(
+                    onPressed: widget.onOpenBookmarksTab,
+                    child: Text(strings.text('viewAll')),
+                  )
+                : null,
+          ),
+          const SizedBox(height: 8),
+          if (saved.isEmpty)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Text(strings.text('emptyBookmarks')),
+              ),
+            )
+          else
+            for (final scheme in saved.take(2))
+              Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: AppPalette.mintTint,
+                    child: Icon(
+                      AppIcons.forCategory(scheme.category),
+                      color: AppPalette.civicGreen,
+                      size: 20,
+                    ),
+                  ),
+                  title: Text(
+                    scheme.title,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    '${strings.text('readiness')}: ${store.progressFor(scheme).done}/${store.progressFor(scheme).total}',
+                  ),
+                  trailing: const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppPalette.primaryBlue,
+                  ),
+                  onTap: () => _openScheme(scheme),
+                ),
+              ),
+        ],
+
+        const SizedBox(height: 18),
+        _SectionHeader(
+          icon: Icons.explore_rounded,
+          title: strings.text('allSchemes'),
+        ),
+        const SizedBox(height: 10),
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 240),
           child: schemes.isEmpty
@@ -210,22 +440,44 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
                         scheme: scheme,
                         store: store,
                         strings: strings,
-                        onOpenGuide: () {
-                          Navigator.of(context).push(
-                            buildSmoothRoute(
-                              SchemeDetailScreen(
-                                scheme: scheme,
-                                store: store,
-                              ),
-                            ),
-                          );
-                        },
+                        onOpenGuide: () => _openScheme(scheme),
                       ),
                       const SizedBox(height: 12),
                     ],
                   ],
                 ),
         ),
+      ],
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final Widget? trailing;
+
+  const _SectionHeader({
+    required this.icon,
+    required this.title,
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 20, color: AppPalette.primaryBlue),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            title,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+          ),
+        ),
+        ?trailing,
       ],
     );
   }

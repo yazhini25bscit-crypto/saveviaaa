@@ -50,6 +50,27 @@ class SaveviaStore extends ChangeNotifier {
     ),
   ];
 
+  final List<({String id, String title, String detail, bool read})> _notifications = [
+    (
+      id: 'notif-1',
+      title: 'Post-Matric Scholarship Window',
+      detail: 'Verify your NPCI bank seeding and Tehsildar income certificate before submitting.',
+      read: false,
+    ),
+    (
+      id: 'notif-2',
+      title: 'PM-JAY 70+ Senior Health Cover',
+      detail: 'Senior citizens aged 70+ can now enroll directly with Aadhaar e-KYC.',
+      read: false,
+    ),
+    (
+      id: 'notif-3',
+      title: 'PM-KISAN e-KYC Reminder',
+      detail: 'Ensure Land Seeding and e-KYC flags stay green before the next installment.',
+      read: true,
+    ),
+  ];
+
   String get languageCode => _languageCode;
   ThemeMode get themeMode => _themeMode;
   String get searchQuery => _searchQuery;
@@ -59,8 +80,29 @@ class SaveviaStore extends ChangeNotifier {
   String get userName => _userName;
   String get userEmail => _userEmail;
   List<GovernmentScheme> get schemes => List.unmodifiable(_schemes);
+  List<GovernmentScheme> get popularSchemes =>
+      _schemes.where((s) => s.isPopular).toList();
+  List<GovernmentScheme> get savedSchemes =>
+      _schemes.where((s) => _bookmarks.containsKey(s.id)).toList();
   List<ActivityLogItem> get activity => List.unmodifiable(_activity);
   int get bookmarkCount => _bookmarks.length;
+  List<({String id, String title, String detail, bool read})> get notifications =>
+      List.unmodifiable(_notifications);
+  int get unreadNotificationCount =>
+      _notifications.where((n) => !n.read).length;
+
+  int countForCategory(SchemeCategory category) =>
+      _schemes.where((s) => s.category == category).length;
+
+  void markAllNotificationsRead() {
+    for (var i = 0; i < _notifications.length; i++) {
+      final n = _notifications[i];
+      if (!n.read) {
+        _notifications[i] = (id: n.id, title: n.title, detail: n.detail, read: true);
+      }
+    }
+    notifyListeners();
+  }
 
   void signIn({required String email}) {
     final cleanEmail = email.trim();

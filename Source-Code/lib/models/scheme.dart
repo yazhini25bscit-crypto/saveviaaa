@@ -76,6 +76,7 @@ class GovernmentScheme {
   final List<SchemeExample> examples;
   final List<SchemeStep> nextSteps;
   final List<String> tags;
+  final bool isPopular;
 
   const GovernmentScheme({
     required this.id,
@@ -93,6 +94,7 @@ class GovernmentScheme {
     required this.examples,
     required this.nextSteps,
     required this.tags,
+    this.isPopular = false,
   });
 }
 

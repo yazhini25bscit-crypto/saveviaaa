@@ -80,6 +80,7 @@ const List<GovernmentScheme> seedSchemes = [
       ),
     ],
     tags: ['student', 'scholarship', 'college', 'tuition', 'nsp', 'otr'],
+    isPopular: true,
   ),
   GovernmentScheme(
     id: 'ayushman-health-cover',
@@ -138,6 +139,7 @@ const List<GovernmentScheme> seedSchemes = [
       ),
     ],
     tags: ['health', 'hospital', 'insurance', 'ayushman', 'senior', 'cashless'],
+    isPopular: true,
   ),
   GovernmentScheme(
     id: 'pm-kisan-income-support',
@@ -196,6 +198,7 @@ const List<GovernmentScheme> seedSchemes = [
       ),
     ],
     tags: ['farmer', 'agriculture', 'kisan', 'land', 'dbt'],
+    isPopular: true,
   ),
   GovernmentScheme(
     id: 'pmay-urban-housing',
@@ -312,6 +315,7 @@ const List<GovernmentScheme> seedSchemes = [
       ),
     ],
     tags: ['vendor', 'loan', 'microcredit', 'business', 'upi'],
+    isPopular: true,
   ),
   GovernmentScheme(
     id: 'sukanya-girl-education-savings',
