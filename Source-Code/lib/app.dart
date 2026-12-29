@@ -5,6 +5,7 @@ import 'screens/activity_screen.dart';
 import 'screens/auth_screens.dart';
 import 'screens/bookmarks_screen.dart';
 import 'screens/directory_screen.dart';
+import 'screens/eligibility_checker_screen.dart';
 import 'screens/examples_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/splash_screen.dart';
@@ -202,6 +203,19 @@ class _SaveviaAppState extends State<SaveviaApp> {
                                 ],
                               ),
                               actions: [
+                                Builder(
+                                  builder: (navCtx) => IconButton(
+                                    tooltip: strings.text('eligibilityChecker'),
+                                    icon: const Icon(Icons.verified_user_rounded),
+                                    onPressed: () {
+                                      Navigator.of(navCtx).push(
+                                        buildSmoothRoute(
+                                          EligibilityCheckerScreen(store: _store),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
                                 Builder(
                                   builder: (sheetContext) => IconButton(
                                     tooltip: strings.text('notificationsTitle'),

@@ -4,6 +4,7 @@ import '../l10n/app_strings.dart';
 import '../models/scheme.dart';
 import '../state/savevia_store.dart';
 import '../widgets/scheme_card.dart';
+import 'eligibility_checker_screen.dart';
 import 'scheme_detail_sheet.dart';
 
 class DirectoryScreen extends StatefulWidget {
@@ -124,15 +125,22 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
                 children: [
                   _HeroMetricChip(
                     icon: Icons.bookmark_added_rounded,
-                    label: '${store.bookmarkCount} ${strings.text('savedSchemes')}',
+                    label: '${store.bookmarkCount} ${strings.text('stage_saved')}',
                   ),
                   _HeroMetricChip(
                     icon: Icons.assignment_turned_in_rounded,
-                    label: '${store.pendingActions.length} ${strings.text('pendingActions')}',
+                    label: '${store.pendingActions.length} ${strings.text('navActivity')}',
                   ),
-                  _HeroMetricChip(
-                    icon: Icons.translate_rounded,
-                    label: AppStrings.languageNames[store.languageCode] ?? 'English',
+                  _HeroActionPill(
+                    icon: Icons.verified_user_rounded,
+                    label: strings.text('eligibilityChecker'),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        buildSmoothRoute(
+                          EligibilityCheckerScreen(store: store),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),
@@ -573,6 +581,48 @@ class _SectionHeader extends StatelessWidget {
         ),
         ?trailing,
       ],
+    );
+  }
+}
+
+class _HeroActionPill extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _HeroActionPill({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppPalette.crispWhite,
+      borderRadius: BorderRadius.circular(999),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 15, color: AppPalette.primaryBlue),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: AppPalette.deepBlue,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

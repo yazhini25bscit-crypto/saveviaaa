@@ -5,6 +5,7 @@ import 'package:savevia/app.dart';
 import 'package:savevia/models/scheme.dart';
 import 'package:savevia/screens/auth_screens.dart';
 import 'package:savevia/screens/bookmarks_screen.dart';
+import 'package:savevia/state/eligibility_engine.dart';
 import 'package:savevia/state/savevia_storage.dart';
 import 'package:savevia/state/savevia_store.dart';
 
@@ -332,6 +333,65 @@ void main() {
     expect(secondRun.bookmarkFor('pm-kisan-income-support')?.stage, BookmarkStage.ready);
     expect(secondRun.bookmarkFor('pm-kisan-income-support')?.note, 'Upload Patta extract at CSC');
     expect(secondRun.isBookmarked('ayushman-health-cover'), isFalse);
+  });
+
+  test('EligibilityEngine evaluates age, income, occupation, and state accurately', () {
+    final store = SaveviaStore();
+
+    // Student with ₹1.8L income in Tamil Nadu qualifies for Post-Matric Scholarship, Ayushman, PMAY-U
+    final studentResults = EligibilityEngine.evaluateAll(
+      store.schemes,
+      const EligibilityProfile(
+        age: 20,
+        annualIncome: 180000,
+        occupation: CitizenOccupation.student,
+        state: 'Tamil Nadu',
+      ),
+    );
+    final studentEligibleIds =
+        studentResults.where((r) => r.eligible).map((r) => r.scheme.id).toList();
+    expect(studentEligibleIds, contains('post-matric-scholarship'));
+    expect(studentEligibleIds, contains('ayushman-health-cover'));
+    expect(studentResults.first.reason, contains('Tamil Nadu'));
+
+    // Senior citizen 72 with higher income still qualifies for Ayushman 70+
+    final seniorResults = EligibilityEngine.evaluateAll(
+      store.schemes,
+      const EligibilityProfile(
+        age: 72,
+        annualIncome: 600000,
+        occupation: CitizenOccupation.seniorRetired,
+        state: 'Maharashtra',
+      ),
+    );
+    final pmJay = seniorResults.firstWhere((r) => r.scheme.id == 'ayushman-health-cover');
+    expect(pmJay.eligible, isTrue);
+    expect(pmJay.reason, contains('70+'));
+  });
+
+  testWidgets('Eligibility Checker screen evaluates profile and lists matching schemes', (
+    WidgetTester tester,
+  ) async {
+    final store = SaveviaStore();
+    await tester.pumpWidget(
+      SaveviaApp(
+        store: store,
+        showSplash: false,
+        showOnboarding: false,
+        showAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Open Eligibility Checker from Home Dashboard ActionChip
+    await tester.tap(find.text('Eligibility Checker'));
+    await tester.pumpAndSettle();
+    expect(find.text('Check Eligibility'), findsOneWidget);
+
+    await tester.tap(find.text('Check Eligibility'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Eligible Schemes ('), findsOneWidget);
+    expect(find.text('Post-Matric Scholarship for Higher Studies'), findsOneWidget);
   });
 
   testWidgets('Savevia renders blue/white/green UI, switches tabs, and translates EN/TA/HI', (
