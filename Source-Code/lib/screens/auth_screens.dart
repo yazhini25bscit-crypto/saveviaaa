@@ -7,35 +7,51 @@ class AuthValidators {
   static final RegExp _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
   static final RegExp _mobileRegex = RegExp(r'^\d{10}$');
 
-  static String? validateName(String? value) {
+  static String? validateName(
+    String? value, [
+    AppStrings strings = const AppStrings('en'),
+  ]) {
     final v = (value ?? '').trim();
-    if (v.length < 2) return 'Enter at least 2 characters for full name.';
+    if (v.length < 2) return strings.text('valName');
     return null;
   }
 
-  static String? validateEmail(String? value) {
+  static String? validateEmail(
+    String? value, [
+    AppStrings strings = const AppStrings('en'),
+  ]) {
     final v = (value ?? '').trim();
-    if (v.isEmpty) return 'Email address is required.';
-    if (!_emailRegex.hasMatch(v)) return 'Enter a valid email address.';
+    if (v.isEmpty) return strings.text('valEmailReq');
+    if (!_emailRegex.hasMatch(v)) return strings.text('valEmailBad');
     return null;
   }
 
-  static String? validateMobile(String? value) {
+  static String? validateMobile(
+    String? value, [
+    AppStrings strings = const AppStrings('en'),
+  ]) {
     final v = (value ?? '').trim();
-    if (v.isEmpty) return 'Mobile number is required.';
-    if (!_mobileRegex.hasMatch(v)) return 'Enter a valid 10-digit mobile number.';
+    if (v.isEmpty) return strings.text('valMobileReq');
+    if (!_mobileRegex.hasMatch(v)) return strings.text('valMobileBad');
     return null;
   }
 
-  static String? validatePassword(String? value) {
+  static String? validatePassword(
+    String? value, [
+    AppStrings strings = const AppStrings('en'),
+  ]) {
     final v = value ?? '';
-    if (v.length < 6) return 'Password must be at least 6 characters.';
+    if (v.length < 6) return strings.text('valPass');
     return null;
   }
 
-  static String? validateConfirmPassword(String? value, String original) {
-    if ((value ?? '').isEmpty) return 'Please confirm your password.';
-    if (value != original) return 'Passwords do not match.';
+  static String? validateConfirmPassword(
+    String? value,
+    String original, [
+    AppStrings strings = const AppStrings('en'),
+  ]) {
+    if ((value ?? '').isEmpty) return strings.text('valConfirmReq');
+    if (value != original) return strings.text('valConfirmMatch');
     return null;
   }
 }
@@ -198,7 +214,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                 labelText: strings.text('emailLabel'),
                                 prefixIcon: const Icon(Icons.email_outlined),
                               ),
-                              validator: AuthValidators.validateEmail,
+                              validator: (v) =>
+                                  AuthValidators.validateEmail(v, strings),
                             ),
                             const SizedBox(height: 14),
                             TextFormField(
@@ -208,7 +225,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 labelText: strings.text('passwordLabel'),
                                 prefixIcon: const Icon(Icons.lock_outline_rounded),
                                 suffixIcon: IconButton(
-                                  tooltip: 'Toggle password visibility',
+                                  tooltip: strings.text('passwordLabel'),
                                   icon: Icon(
                                     _obscurePassword
                                         ? Icons.visibility_rounded
@@ -219,7 +236,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 ),
                               ),
-                              validator: AuthValidators.validatePassword,
+                              validator: (v) =>
+                                  AuthValidators.validatePassword(v, strings),
                             ),
                             const SizedBox(height: 6),
                             Align(
@@ -364,7 +382,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                                 labelText: strings.text('fullNameLabel'),
                                 prefixIcon: const Icon(Icons.badge_outlined),
                               ),
-                              validator: AuthValidators.validateName,
+                              validator: (v) =>
+                                  AuthValidators.validateName(v, strings),
                             ),
                             const SizedBox(height: 12),
                             TextFormField(
@@ -374,7 +393,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                                 labelText: strings.text('emailLabel'),
                                 prefixIcon: const Icon(Icons.email_outlined),
                               ),
-                              validator: AuthValidators.validateEmail,
+                              validator: (v) =>
+                                  AuthValidators.validateEmail(v, strings),
                             ),
                             const SizedBox(height: 12),
                             TextFormField(
@@ -384,7 +404,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                                 labelText: strings.text('mobileLabel'),
                                 prefixIcon: const Icon(Icons.phone_android_rounded),
                               ),
-                              validator: AuthValidators.validateMobile,
+                              validator: (v) =>
+                                  AuthValidators.validateMobile(v, strings),
                             ),
                             const SizedBox(height: 12),
                             TextFormField(
@@ -394,7 +415,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                                 labelText: strings.text('passwordLabel'),
                                 prefixIcon: const Icon(Icons.lock_outline_rounded),
                               ),
-                              validator: AuthValidators.validatePassword,
+                              validator: (v) =>
+                                  AuthValidators.validatePassword(v, strings),
                             ),
                             const SizedBox(height: 12),
                             TextFormField(
@@ -404,9 +426,11 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                                 labelText: strings.text('confirmPasswordLabel'),
                                 prefixIcon: const Icon(Icons.verified_user_outlined),
                               ),
-                              validator: (val) => AuthValidators.validateConfirmPassword(
+                              validator: (val) =>
+                                  AuthValidators.validateConfirmPassword(
                                 val,
                                 _passwordController.text,
+                                strings,
                               ),
                             ),
                             const SizedBox(height: 18),
@@ -494,7 +518,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                 labelText: strings.text('emailLabel'),
                                 prefixIcon: const Icon(Icons.email_outlined),
                               ),
-                              validator: AuthValidators.validateEmail,
+                              validator: (v) =>
+                                  AuthValidators.validateEmail(v, strings),
                             ),
                             const SizedBox(height: 16),
                             _GradientSubmitButton(
@@ -576,7 +601,10 @@ class _GuestLoginScreenState extends State<GuestLoginScreen> {
   }
 
   void _enterAsGuest() {
-    widget.store.continueAsGuest(displayName: _nameController.text);
+    final name = _nameController.text.trim().isEmpty
+        ? widget.strings.text('guestDefaultName')
+        : _nameController.text;
+    widget.store.continueAsGuest(displayName: name);
     if (Navigator.of(context).canPop()) {
       Navigator.of(context).pop();
     }
@@ -607,16 +635,16 @@ class _GuestLoginScreenState extends State<GuestLoginScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const _GuestPerk(text: 'Browse all government schemes offline'),
-                          const _GuestPerk(text: 'Bookmark guides into stage folders'),
-                          const _GuestPerk(text: 'Track document checklists & activity'),
+                          _GuestPerk(text: strings.text('guestPerk1')),
+                          _GuestPerk(text: strings.text('guestPerk2')),
+                          _GuestPerk(text: strings.text('guestPerk3')),
                           const SizedBox(height: 14),
                           TextField(
                             controller: _nameController,
-                            decoration: const InputDecoration(
-                              labelText: 'Display Name (Optional)',
-                              hintText: 'Citizen Guest',
-                              prefixIcon: Icon(Icons.person_outline_rounded),
+                            decoration: InputDecoration(
+                              labelText: strings.text('guestDisplayName'),
+                              hintText: strings.text('guestDefaultName'),
+                              prefixIcon: const Icon(Icons.person_outline_rounded),
                             ),
                           ),
                           const SizedBox(height: 16),

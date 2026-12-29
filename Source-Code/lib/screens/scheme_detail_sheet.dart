@@ -105,7 +105,7 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      scheme.title,
+                      strings.schemeTitle(scheme),
                       style: theme.textTheme.headlineSmall?.copyWith(
                         color: AppPalette.crispWhite,
                         fontWeight: FontWeight.w800,
@@ -425,7 +425,7 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
                     scheme.id,
                     'step:${scheme.nextSteps[i].id}',
                   ),
-                  title: 'Step ${i + 1}: ${scheme.nextSteps[i].title}',
+                  title: '${strings.text('stepPrefix')} ${i + 1}: ${scheme.nextSteps[i].title}',
                   subtitle:
                       '${scheme.nextSteps[i].detail}\n${scheme.nextSteps[i].channel} • ${scheme.nextSteps[i].timeline}',
                   statusLabel: widget.store.isChecked(
@@ -555,12 +555,12 @@ class _SchemeDetailScreenState extends State<SchemeDetailScreen> {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text('Profile: ${ex.profile}'),
+                        Text('${strings.text('profileLabel')}: ${ex.profile}'),
                         const SizedBox(height: 4),
-                        Text('Outcome: ${ex.outcome}'),
+                        Text('${strings.text('outcomeLabel')}: ${ex.outcome}'),
                         const SizedBox(height: 4),
                         Text(
-                          'Tip: ${ex.takeaway}',
+                          '${strings.text('tipLabel')}: ${ex.takeaway}',
                           style: const TextStyle(
                             color: AppPalette.civicGreen,
                             fontWeight: FontWeight.w600,

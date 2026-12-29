@@ -304,22 +304,23 @@ class SaveviaStore extends ChangeNotifier {
       await notificationBackend?.cancelAll();
       return;
     }
+    final strings = AppStrings(_languageCode);
 
     if (s.dailyReminders) {
       final pendingCount = overallDocumentProgress.total - overallDocumentProgress.done;
       final body = savedSchemes.isEmpty
-          ? 'Explore and bookmark government schemes tailored to your profile.'
-          : 'You have ${savedSchemes.length} saved schemes and $pendingCount pending documents.';
+          ? strings.text('noRecentlyViewed')
+          : '${savedSchemes.length} ${strings.text('savedSchemes')} • $pendingCount ${strings.text('pendingStatus')}';
       await notificationBackend?.scheduleDaily(
         id: 1001,
         hour: s.reminderHour,
         minute: s.reminderMinute,
-        title: 'Daily Savevia Scheme Reminder',
+        title: strings.text('dailyNotifTitle'),
         body: body,
       );
       _pushNotification(
-        title: 'Daily Scheme Reminder Scheduled',
-        detail: 'Daily reminder active for ${s.reminderHour.toString().padLeft(2, '0')}:${s.reminderMinute.toString().padLeft(2, '0')}.',
+        title: strings.text('dailyNotifScheduledTitle'),
+        detail: '${strings.text('reminderTime')}: ${s.reminderHour.toString().padLeft(2, '0')}:${s.reminderMinute.toString().padLeft(2, '0')}',
         category: NotificationCategory.dailyReminder,
       );
     } else {
@@ -334,12 +335,12 @@ class SaveviaStore extends ChangeNotifier {
         await notificationBackend?.scheduleOneShot(
           id: 1002,
           scheduledAt: DateTime.now().add(const Duration(hours: 2)),
-          title: 'Pending Documents Alert',
-          body: '$pendingDocs documents still pending across your saved schemes.',
+          title: strings.text('pendingDocsNotifTitle'),
+          body: '$pendingDocs ${strings.text('pendingStatus')}',
         );
         _pushNotification(
-          title: 'Pending Documents Alert',
-          detail: '$pendingDocs documents pending across ${savedSchemes.length} saved schemes.',
+          title: strings.text('pendingDocsNotifTitle'),
+          detail: '$pendingDocs ${strings.text('pendingStatus')} (${savedSchemes.length} ${strings.text('savedSchemes')})',
           category: NotificationCategory.pendingDocuments,
           schemeId: target?.id,
         );
@@ -353,12 +354,12 @@ class SaveviaStore extends ChangeNotifier {
       await notificationBackend?.scheduleOneShot(
         id: 1003,
         scheduledAt: DateTime.now().add(const Duration(hours: 6)),
-        title: 'Verified Deadline: ${firstSaved.shortCode}',
-        body: '${firstSaved.deadlineInfo} (Verified ${firstSaved.verifiedDate}).',
+        title: '${strings.text('deadlineNotifTitle')}: ${firstSaved.shortCode}',
+        body: '${firstSaved.deadlineInfo} (${firstSaved.verifiedDate}).',
       );
       _pushNotification(
-        title: 'Verified Application Deadline',
-        detail: '${firstSaved.title}: ${firstSaved.deadlineInfo} (Verified ${firstSaved.verifiedDate}).',
+        title: strings.text('deadlineNotifTitle'),
+        detail: '${strings.schemeTitle(firstSaved)}: ${firstSaved.deadlineInfo} (${firstSaved.verifiedDate}).',
         category: NotificationCategory.verifiedDeadline,
         schemeId: firstSaved.id,
       );
@@ -398,8 +399,10 @@ class SaveviaStore extends ChangeNotifier {
         !_notificationSettings.savedSchemeUpdates) {
       return;
     }
+    final strings = AppStrings(_languageCode);
+    final title = '${strings.text('savedUpdateNotifPrefix')}: ${scheme.shortCode}';
     _pushNotification(
-      title: 'Saved Scheme Update: ${scheme.shortCode}',
+      title: title,
       detail: detail,
       category: NotificationCategory.savedUpdate,
       schemeId: scheme.id,
@@ -407,7 +410,7 @@ class SaveviaStore extends ChangeNotifier {
     unawaited(
       notificationBackend?.showInstant(
         id: scheme.id.hashCode & 0x7fffffff,
-        title: 'Saved Scheme Update: ${scheme.shortCode}',
+        title: title,
         body: detail,
         payload: scheme.id,
       ),

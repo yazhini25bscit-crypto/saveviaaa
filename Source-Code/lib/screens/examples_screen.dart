@@ -68,7 +68,7 @@ class ExamplesScreen extends StatelessWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            scheme.title,
+                            strings.schemeTitle(scheme),
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w800,
                             ),

@@ -131,7 +131,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                       ),
                     ),
                     Text(
-                      '${filtered.length}/${allSaved.length} shown',
+                      '${filtered.length}/${allSaved.length} ${strings.text('shownLabel')}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: AppPalette.crispWhite.withValues(alpha: 0.9),
                       ),
@@ -164,7 +164,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
             ),
             suffixIcon: _query.isNotEmpty
                 ? IconButton(
-                    tooltip: 'Clear',
+                    tooltip: strings.text('clear'),
                     icon: const Icon(Icons.close_rounded),
                     onPressed: () {
                       _searchController.clear();
@@ -393,7 +393,7 @@ class _BookmarkStageTile extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    scheme.title,
+                    strings.schemeTitle(scheme),
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),

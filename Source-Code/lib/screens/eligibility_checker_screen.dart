@@ -133,7 +133,7 @@ class _EligibilityCheckerScreenState extends State<EligibilityCheckerScreen> {
                                 validator: (v) {
                                   final n = int.tryParse((v ?? '').trim());
                                   if (n == null || n < 0 || n > 120) {
-                                    return 'Enter age 0–120';
+                                    return strings.text('valAge');
                                   }
                                   return null;
                                 },
@@ -151,7 +151,7 @@ class _EligibilityCheckerScreenState extends State<EligibilityCheckerScreen> {
                                 validator: (v) {
                                   final n = int.tryParse((v ?? '').trim());
                                   if (n == null || n < 0) {
-                                    return 'Enter valid income';
+                                    return strings.text('valIncome');
                                   }
                                   return null;
                                 },
@@ -237,10 +237,10 @@ class _EligibilityCheckerScreenState extends State<EligibilityCheckerScreen> {
                 ),
                 const SizedBox(height: 8),
                 if (eligibleList.isEmpty)
-                  const Card(
+                  Card(
                     child: Padding(
-                      padding: EdgeInsets.all(14),
-                      child: Text('No direct matches for this profile. Adjust inputs above to explore other schemes.'),
+                      padding: const EdgeInsets.all(14),
+                      child: Text(strings.text('noEligibleMatches')),
                     ),
                   )
                 else
@@ -322,7 +322,7 @@ class _EligibilityResultCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    scheme.title,
+                    strings.schemeTitle(scheme),
                     style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                 ),

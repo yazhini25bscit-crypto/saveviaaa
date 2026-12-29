@@ -9,6 +9,7 @@ import 'screens/eligibility_checker_screen.dart';
 import 'screens/examples_screen.dart';
 import 'screens/notifications_screen.dart';
 import 'screens/onboarding_screen.dart';
+import 'screens/settings_screen.dart';
 import 'screens/splash_screen.dart';
 import 'state/savevia_store.dart';
 
@@ -107,6 +108,8 @@ class _SaveviaAppState extends State<SaveviaApp> {
                 ? SplashScreen(
                     key: const ValueKey('savevia-splash'),
                     displayDuration: widget.splashDuration,
+                    appTitle: strings.text('appTitle'),
+                    tagline: strings.text('splashTagline'),
                     onFinished: () => setState(() => _showingSplash = false),
                   )
                 : _showingOnboarding
@@ -179,7 +182,7 @@ class _SaveviaAppState extends State<SaveviaApp> {
                                   ),
                                 ),
                                 PopupMenuButton<String>(
-                                  tooltip: 'Select Language',
+                                  tooltip: strings.text('selectLanguageMenu'),
                                   icon: const Icon(Icons.translate_rounded),
                                   onSelected: _store.setLanguage,
                                   itemBuilder: (_) => AppStrings.languageNames.entries
@@ -204,8 +207,21 @@ class _SaveviaAppState extends State<SaveviaApp> {
                                       )
                                       .toList(),
                                 ),
+                                Builder(
+                                  builder: (settingsCtx) => IconButton(
+                                    tooltip: strings.text('settingsTitle'),
+                                    icon: const Icon(Icons.settings_rounded),
+                                    onPressed: () {
+                                      Navigator.of(settingsCtx).push(
+                                        buildSmoothRoute(
+                                          SettingsScreen(store: _store),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
                                 IconButton(
-                                  tooltip: 'Toggle Theme',
+                                  tooltip: strings.text('toggleThemeMenu'),
                                   icon: Icon(
                                     _store.themeMode == ThemeMode.dark
                                         ? Icons.light_mode_rounded

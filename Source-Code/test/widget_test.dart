@@ -506,6 +506,54 @@ void main() {
     expect(backend.dailySchedules, isEmpty);
   });
 
+  testWidgets('Onboarding and Settings language selection switch UI to Tamil and persist across restarts', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = SharedPreferencesStorage();
+    final store = SaveviaStore(storage: storage);
+    await tester.runAsync(() => store.loadFromStorage());
+
+    await tester.pumpWidget(
+      SaveviaApp(
+        store: store,
+        showSplash: false,
+        showOnboarding: true,
+        showAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Onboarding inline Tamil language selector updates UI immediately
+    expect(find.text('Search Schemes Easily'), findsOneWidget);
+    await tester.tap(find.text('தமிழ்'));
+    await tester.pumpAndSettle();
+    expect(find.text('திட்டங்களை எளிதாகத் தேடுங்கள்'), findsOneWidget);
+    expect(find.text('அடுத்து'), findsOneWidget);
+
+    // Skip onboarding into Home in Tamil
+    await tester.tap(find.text('தவிர்'));
+    await tester.pumpAndSettle();
+    expect(find.text('பிரபலமான திட்டங்கள்'), findsOneWidget);
+    expect(find.text('கல்வி'), findsAtLeastNWidgets(1));
+
+    // Open Settings and switch back to English, verifying immediate update & persistence
+    await tester.tap(find.byIcon(Icons.settings_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('அமைப்புகள்'), findsAtLeastNWidgets(1));
+
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsAtLeastNWidgets(1));
+
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      final reloaded = SaveviaStore(storage: storage);
+      await reloaded.loadFromStorage();
+      expect(reloaded.languageCode, 'en');
+    });
+  });
+
   testWidgets('Application Guidance shows step-by-step instructions with official government portal links', (
     WidgetTester tester,
   ) async {

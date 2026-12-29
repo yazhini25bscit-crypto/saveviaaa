@@ -163,7 +163,7 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
                   ),
                   suffixIcon: store.searchQuery.isNotEmpty
                       ? IconButton(
-                          tooltip: 'Clear',
+                          tooltip: strings.text('clear'),
                           icon: const Icon(Icons.close_rounded),
                           onPressed: () {
                             _searchController.clear();
@@ -177,7 +177,7 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
             ),
             const SizedBox(width: 8),
             PopupMenuButton<String?>(
-              tooltip: 'Filter by Department',
+              tooltip: strings.text('filterByDepartment'),
               onSelected: store.setDepartment,
               itemBuilder: (_) => [
                 PopupMenuItem<String?>(
@@ -399,7 +399,7 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              scheme.title,
+                              strings.schemeTitle(scheme),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.titleSmall?.copyWith(
@@ -472,7 +472,7 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
                     ),
                   ),
                   title: Text(
-                    scheme.title,
+                    strings.schemeTitle(scheme),
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   subtitle: Text(

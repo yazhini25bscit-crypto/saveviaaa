@@ -195,7 +195,7 @@ class ActivityScreen extends StatelessWidget {
                               ],
                             ),
                             Text(
-                              scheme.title,
+                              strings.schemeTitle(scheme),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -255,7 +255,7 @@ class ActivityScreen extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                scheme.title,
+                                strings.schemeTitle(scheme),
                                 style: const TextStyle(fontWeight: FontWeight.w800),
                               ),
                             ),
@@ -331,7 +331,7 @@ class ActivityScreen extends StatelessWidget {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                scheme.title,
+                                strings.schemeTitle(scheme),
                                 style: theme.textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -483,7 +483,7 @@ class ActivityScreen extends StatelessWidget {
                   ),
                 ),
                 title: Text(
-                  item.scheme.title,
+                  strings.schemeTitle(item.scheme),
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 subtitle: Text(item.nextAction),

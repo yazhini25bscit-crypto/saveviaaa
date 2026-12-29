@@ -49,34 +49,34 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       _OnboardingSlideData(
         icon: Icons.search_rounded,
         secondaryIcon: Icons.category_rounded,
-        badge: '01 • Scheme Search',
+        badge: strings.text('onb1Badge'),
         title: strings.text('onb1Title'),
         body: strings.text('onb1Body'),
-        highlights: const [
-          'Instant keyword & document search',
-          'Filter by Education, Health, Farming & Housing',
+        highlights: [
+          strings.text('onb1H1'),
+          strings.text('onb1H2'),
         ],
       ),
       _OnboardingSlideData(
         icon: Icons.bookmark_added_rounded,
         secondaryIcon: Icons.verified_user_rounded,
-        badge: '02 • Bookmark & Eligibility',
+        badge: strings.text('onb2Badge'),
         title: strings.text('onb2Title'),
         body: strings.text('onb2Body'),
-        highlights: const [
-          'Organize bookmarks into Saved, Preparing & Ready',
-          'Clear eligibility rules with real citizen examples',
+        highlights: [
+          strings.text('onb2H1'),
+          strings.text('onb2H2'),
         ],
       ),
       _OnboardingSlideData(
         icon: Icons.checklist_rounded,
         secondaryIcon: Icons.task_alt_rounded,
-        badge: '03 • Document Checklist',
+        badge: strings.text('onb3Badge'),
         title: strings.text('onb3Title'),
         body: strings.text('onb3Body'),
-        highlights: const [
-          'Interactive document checklist with sample formats',
-          'Step-by-step next actions & progress tracking',
+        highlights: [
+          strings.text('onb3H1'),
+          strings.text('onb3H2'),
         ],
       ),
     ];
@@ -88,27 +88,31 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  PopupMenuButton<String>(
-                    tooltip: 'Language',
-                    onSelected: widget.onLanguageChanged,
-                    itemBuilder: (_) => AppStrings.languageNames.entries
-                        .map(
-                          (e) => PopupMenuItem<String>(
-                            value: e.key,
-                            child: Text(e.value),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.translate_rounded,
+                            size: 18,
+                            color: AppPalette.primaryBlue,
                           ),
-                        )
-                        .toList(),
-                    child: Chip(
-                      avatar: const Icon(
-                        Icons.translate_rounded,
-                        size: 16,
-                        color: AppPalette.primaryBlue,
-                      ),
-                      label: Text(
-                        AppStrings.languageNames[strings.languageCode] ?? 'English',
+                          const SizedBox(width: 6),
+                          for (final entry in AppStrings.languageNames.entries)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 6),
+                              child: ChoiceChip(
+                                visualDensity: VisualDensity.compact,
+                                label: Text(entry.value),
+                                selected: strings.languageCode == entry.key,
+                                selectedColor: AppPalette.mintTint,
+                                onSelected: (_) =>
+                                    widget.onLanguageChanged(entry.key),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ),

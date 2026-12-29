@@ -95,7 +95,7 @@ class SchemeCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        scheme.title,
+                        strings.schemeTitle(scheme),
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
                           height: 1.25,

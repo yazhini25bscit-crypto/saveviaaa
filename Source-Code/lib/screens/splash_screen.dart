@@ -5,11 +5,15 @@ import '../core/theme/app_theme.dart';
 class SplashScreen extends StatefulWidget {
   final VoidCallback onFinished;
   final Duration displayDuration;
+  final String appTitle;
+  final String tagline;
 
   const SplashScreen({
     super.key,
     required this.onFinished,
     this.displayDuration = const Duration(milliseconds: 1800),
+    this.appTitle = 'Savevia',
+    this.tagline = 'Government schemes made simple',
   });
 
   @override
@@ -163,7 +167,7 @@ class _SplashScreenState extends State<SplashScreen>
                           child: Column(
                             children: [
                               Text(
-                                'Savevia',
+                                widget.appTitle,
                                 style: theme.textTheme.headlineLarge?.copyWith(
                                   color: AppPalette.crispWhite,
                                   fontWeight: FontWeight.w900,
@@ -184,7 +188,7 @@ class _SplashScreenState extends State<SplashScreen>
                                   ),
                                 ),
                                 child: Text(
-                                  'Government schemes made simple',
+                                  widget.tagline,
                                   textAlign: TextAlign.center,
                                   style: theme.textTheme.titleSmall?.copyWith(
                                     color: AppPalette.crispWhite,

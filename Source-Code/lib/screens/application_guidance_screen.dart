@@ -124,7 +124,7 @@ class _ApplicationGuidanceScreenState extends State<ApplicationGuidanceScreen> {
                       (s) => DropdownMenuItem<String>(
                         value: s.id,
                         child: Text(
-                          s.title,
+                          strings.schemeTitle(s),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
